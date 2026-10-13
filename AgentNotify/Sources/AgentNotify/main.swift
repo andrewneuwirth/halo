@@ -75,7 +75,6 @@ final class BannerController: NSObject {
         panel.isOpaque = false
         panel.hasShadow = false
         panel.ignoresMouseEvents = false
-        panel.appearance = NSAppearance(named: .darkAqua)
 
         render()
 

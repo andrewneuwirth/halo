@@ -4,7 +4,7 @@ An always-on-top banner for Claude Code and Codex sessions ("done" / "waiting fo
 
 ## Stack
 
-- Swift 5.9 tools, SwiftPM, macOS 14+. One executable target `AgentNotify` (`Sources/AgentNotify/main.swift`, `Banner.swift`), AppKit + SwiftUI.
+- Swift 6.2 tools (Swift 5 mode), SwiftPM, macOS 26. One executable target `AgentNotify` (`Sources/AgentNotify/main.swift`, `Banner.swift`), AppKit + SwiftUI. Colours and radii come from `../Kit` (MacToolsKit), so the banner follows light and dark like the rest of the Mac Tools family.
 - `scripts/notify.sh` (bash, needs `jq`) and `scripts/summarize.py` (python3 stdlib): tracked copies of the live hook scripts.
 
 ## Commands

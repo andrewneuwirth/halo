@@ -8,7 +8,7 @@ It draws its own borderless window instead of posting a notification, so Do Not 
 
 | Path | What it is |
 |---|---|
-| `Sources/AgentNotify/` | The banner executable (Swift, AppKit + SwiftUI, macOS 14+) |
+| `Sources/AgentNotify/` | The banner executable (Swift, AppKit + SwiftUI, macOS 26, colours from ../Kit) |
 | `scripts/notify.sh` | The hook wrapper: stamps start times, summarises the turn, picks the click-to-focus AppleScript, launches the banner, appends to `sessions.log` |
 | `scripts/summarize.py` | Reads a Claude Code transcript and prints the last reply plus tool/file chips |
 

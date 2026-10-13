@@ -1,4 +1,5 @@
 import SwiftUI
+import MacToolsKit
 
 enum AgentKind: String {
     case claude, codex, generic
@@ -21,9 +22,9 @@ enum AgentKind: String {
 
     var accent: Color {
         switch self {
-        case .claude: return Color(red: 0.85, green: 0.47, blue: 0.29)
-        case .codex: return Color(red: 0.35, green: 0.72, blue: 0.94)
-        case .generic: return Color(red: 0.60, green: 0.60, blue: 0.66)
+        case .claude: return .mtClaude
+        case .codex: return .mtChatGPT   // Codex is ChatGPT's, so it wears ChatGPT's green, as everywhere else
+        case .generic: return .mtInkMuted
         }
     }
 }
@@ -49,9 +50,9 @@ enum BannerState: String {
 
     var tint: Color {
         switch self {
-        case .done: return Color(red: 0.40, green: 0.80, blue: 0.53)
-        case .waiting: return Color(red: 0.95, green: 0.76, blue: 0.35)
-        case .failed: return Color(red: 0.94, green: 0.44, blue: 0.44)
+        case .done: return .mtGood
+        case .waiting: return .mtWarn
+        case .failed: return .mtBad
         }
     }
 }
@@ -84,7 +85,7 @@ struct BannerView: View {
                 HStack(spacing: 6) {
                     Text(project)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.mtInk)
                         .lineLimit(1)
                     Image(systemName: state.symbol)
                         .font(.system(size: 11, weight: .semibold))
@@ -92,13 +93,13 @@ struct BannerView: View {
                     Spacer(minLength: 6)
                     Text(elapsed)
                         .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(Color.mtInk.opacity(0.85))
                 }
 
                 // Three lines of what it actually said, not one clipped line.
                 Text(detail)
                     .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.68))
+                    .foregroundStyle(Color.mtInk.opacity(0.68))
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -107,16 +108,16 @@ struct BannerView: View {
                     ForEach(Array(meta.enumerated()), id: \.offset) { _, chip in
                         Text(chip)
                             .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.55))
+                            .foregroundStyle(Color.mtInk.opacity(0.55))
                             .lineLimit(1)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(.white.opacity(0.08)))
+                            .background(Capsule().fill(Color.mtFillHover))
                     }
                     Spacer(minLength: 0)
                     Text(clickable ? "click to open" : kind.label)
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.32))
+                        .foregroundStyle(Color.mtInk.opacity(0.32))
                 }
             }
         }
@@ -126,10 +127,10 @@ struct BannerView: View {
         .fixedSize(horizontal: false, vertical: true)
         .background {
             ZStack {
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .fill(Color(red: 0.11, green: 0.11, blue: 0.13).opacity(0.97))
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .stroke(.white.opacity(0.09), lineWidth: 1)
+                RoundedRectangle(cornerRadius: MT.Radius.panel, style: .continuous)
+                    .fill(Color.mtSurface.opacity(0.97))
+                RoundedRectangle(cornerRadius: MT.Radius.panel, style: .continuous)
+                    .stroke(Color.mtHairline, lineWidth: 1)
             }
         }
         .overlay(alignment: .bottomLeading) {
