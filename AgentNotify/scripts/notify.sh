@@ -131,6 +131,9 @@ case "${1:-}" in
     detail=$(printf '%s' "$payload" | jq -r '.["last-assistant-message"] // .["last_assistant_message"] // .type // "turn complete"' 2>/dev/null | trim)
     [ -n "$detail" ] || detail="turn complete"
     cwd=$(printf '%s' "$payload" | jq -r '.cwd // .["workdir"] // empty' 2>/dev/null)
+    # Keep this project out of AgentNotify's visual banners. The Codex Computer
+    # Use client above still receives turn-ended so its own behavior is intact.
+    if [ "$(basename "${cwd:-$PWD}")" = "realtime-voice-chat-2" ]; then exit 0; fi
     click=$(focus_script "${TERM_PROGRAM:-unknown}" "$(ps -o tty= -p $PPID 2>/dev/null | tr -d ' ' | sed 's|^|/dev/|')")
     show codex done "$(basename "${cwd:-$PWD}")" "$detail" "" Blow "" "$click"
     ;;
