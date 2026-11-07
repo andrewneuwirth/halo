@@ -128,7 +128,14 @@ case "${1:-}" in
     # Keep the last payload so the shape can be inspected if a field is missing.
     printf '%s\n' "$payload" > "$ROOT/last-codex-payload.json"
     [ -x "$CODEX_CHAIN" ] && "$CODEX_CHAIN" turn-ended "$payload" >/dev/null 2>&1 &
-    detail=$(printf '%s' "$payload" | jq -r '.["last-assistant-message"] // .["last_assistant_message"] // .type // "turn complete"' 2>/dev/null | trim)
+    detail=$(printf '%s' "$payload" | jq -r '.["last-assistant-message"] // .["last_assistant_message"] // .type // "turn complete"' 2>/dev/null)
+    # Codex heartbeat automations reply with <heartbeat><decision>…</decision><message>…</message>.
+    # DONT_NOTIFY means the run chose to stay quiet; otherwise show only the message.
+    if printf '%s' "$detail" | grep -q '<heartbeat>'; then
+        printf '%s' "$detail" | tr '\n' ' ' | grep -q '<decision>[[:space:]]*DONT_NOTIFY' && exit 0
+        detail=$(printf '%s' "$detail" | tr '\n' ' ' | sed -n 's:.*<message>\(.*\)</message>.*:\1:p')
+    fi
+    detail=$(printf '%s' "$detail" | trim)
     [ -n "$detail" ] || detail="turn complete"
     cwd=$(printf '%s' "$payload" | jq -r '.cwd // .["workdir"] // empty' 2>/dev/null)
     # Keep this project out of AgentNotify's visual banners. The Codex Computer
