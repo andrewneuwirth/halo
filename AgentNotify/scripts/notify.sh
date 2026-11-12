@@ -161,7 +161,14 @@ case "${1:-}" in
     # Keep the last payload so the shape can be inspected if a field is missing.
     printf '%s\n' "$payload" > "$ROOT/last-codex-payload.json"
     [ -x "$CODEX_CHAIN" ] && "$CODEX_CHAIN" turn-ended "$payload" >/dev/null 2>&1 &
+    # Codex runs internal turns of its own (naming the thread: "Generate a concise, single-line task title...").
+    # They aren't work you're waiting on, so they never alert.
+    first=$(printf '%s' "$payload" | jq -r '(.["input-messages"] // .["input_messages"] // [])[0] // ""' 2>/dev/null)
+    case "$first" in "Generate a concise, single-line task title"*) exit 0 ;; esac
     detail=$(printf '%s' "$payload" | jq -r '.["last-assistant-message"] // .["last_assistant_message"] // .type // "turn complete"' 2>/dev/null)
+    # A reply that is itself JSON ({"title": ...} or {"message": ...}) shows its text, never the braces.
+    unwrapped=$(printf '%s' "$detail" | jq -r 'if type == "object" then (.message // .summary // .text // .title // empty) else empty end' 2>/dev/null)
+    [ -n "$unwrapped" ] && detail="$unwrapped"
     # Codex heartbeat automations reply with <heartbeat><decision>…</decision><message>…</message>.
     # DONT_NOTIFY means the run chose to stay quiet; otherwise show only the message.
     if printf '%s' "$detail" | grep -q '<heartbeat>'; then
