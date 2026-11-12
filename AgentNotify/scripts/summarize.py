@@ -4,8 +4,50 @@
 Prints TSV: detail<TAB>chip|chip|chip
 The turn is everything after the last real user prompt (tool results are
 user-role too, so those don't count as a boundary).
+
+  summarize.py <transcript>    the summary above
+  summarize.py --clean         stdin -> plain text (240 chars), for Codex's message
+  summarize.py --self-check    the clean() cases
 """
-import json, sys, collections, os
+import json, sys, collections, os, re
+
+# Plain text from a reply: no directive fences (:::writing{...}, :::), markdown, code
+# fences or HTML tags, whitespace collapsed. Kept in step with AgentInbox.clean in Halo.
+RULES = [
+    (r"(?m)^[ \t]*```[^\n]*$", ""),                                        # code fence lines
+    (r"(?<!\S):{2,}[A-Za-z][\w-]*(\[[^\]\n]*\])?(\{[^}\n]*\})?", ""),         # :::name[...]{...} directives
+    (r"(?<!\S):{3,}(?!\S)", ""),                                           # bare ::: closers
+    (r"</?[A-Za-z][^>\n]*>", ""),                                           # HTML tags
+    (r"!?\[([^\]\n]*)\]\([^)\n]*\)", r"\1"),                                # links and images keep their text
+    (r"(?m)^[ \t]*#{1,6}[ \t]+", ""),                                       # headings
+    (r"(?m)^[ \t]*>[ \t]?", ""),                                            # quotes
+    (r"(?m)^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$", ""),                       # rules
+    (r"(?m)^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(\|[ \t]*:?-{3,}:?[ \t]*)*\|?[ \t]*$", ""),  # table separators
+    (r"(?m)^[ \t]*(?:[-*+]|\d+[.)])[ \t]+", ""),                            # list markers
+    (r"(\*\*|__|~~)(.+?)\1", r"\2"),                                         # bold, strikethrough
+    (r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])", r"\1"),              # *italic* (never 2 * 3)
+    (r"`", ""),                                                              # inline code
+    (r"[ \t]*\|[ \t]*", " "),                                               # table cells
+    (r"\s+", " "),
+]
+
+def clean(text):
+    for pattern, template in RULES:
+        text = re.sub(pattern, template, text)
+    return text.strip()
+
+CASES = [
+    (':::writing{variant="standard" id="39062"}\nDear team,\nall done.\n:::', "Dear team, all done."),
+    ("## Done\n- **Fixed** the `parser`\n- See [the docs](https://example.com)", "Done Fixed the parser See the docs"),
+    ("```swift\nlet x = 1\n```\nShipped.", "let x = 1 Shipped."),
+    ("<b>Bold</b> and<br/> text", "Bold and text"),
+    ("Use std::vector when a < b > c", "Use std::vector when a < b > c"),
+    ("snake_case_name stays, *this* goes, 2 * 3 * 4 stays", "snake_case_name stays, this goes, 2 * 3 * 4 stays"),
+    ("| File | Lines |\n|---|---:|\n| a.swift | 12 |", "File Lines a.swift 12"),
+    ("1. First\n2) Second\n> quoted\n---\n~~old~~ new", "First Second quoted old new"),
+    ("  lots   of\n\n\tspace ", "lots of space"),
+    ('::note[Heads up]{kind="tip"} Ready.', "Ready."),
+]
 
 def load(path, limit=600):
     rows = []
@@ -28,6 +70,13 @@ def is_user_prompt(row):
     return False
 
 def main():
+    if sys.argv[1:2] == ["--self-check"]:
+        for raw, want in CASES:
+            got = clean(raw)
+            assert got == want, f"clean({raw!r}) = {got!r}, want {want!r}"
+        print("summarize self-check ok"); return
+    if sys.argv[1:2] == ["--clean"]:
+        print(clean(sys.stdin.read())[:240]); return
     path = sys.argv[1]
     if not os.path.exists(path):
         print("\t"); return
@@ -54,8 +103,8 @@ def main():
                 if target:
                     files.add(os.path.basename(target))
 
-    detail = " ".join(texts[-1].split()) if texts else "finished responding"
-    detail = detail[:240]
+    detail = clean(texts[-1])[:240] if texts else ""
+    detail = detail or "finished responding"
 
     chips = []
     total = sum(tools.values())

@@ -1,9 +1,12 @@
 #!/bin/bash
 # Shared notifier for terminal agent sessions (Claude Code + Codex).
 #
-# Draws an on-top banner via agent-banner, which is a plain window and so is
-# NOT suppressed by Do Not Disturb or by a fullscreen app. Also appends to
-# sessions.log so `notify.sh status` can show what every session is doing.
+# Hands each alert to Halo, which drops it from the notch (a plain window, so
+# Do Not Disturb and fullscreen apps don't hide it). If Halo isn't running, or
+# hasn't taken the alert within 3 s, the old agent-banner window shows it
+# instead, so no alert is lost. AGENT_NOTIFY_HALO=off forces the banner (to
+# test the fallback without quitting Halo). Also appends to sessions.log so
+# `notify.sh status` can show what every session is doing.
 #
 # Modes:
 #   notify.sh claude-start    < hook JSON   (UserPromptSubmit: stamp a start time)
@@ -16,6 +19,7 @@ set -uo pipefail
 ROOT="$HOME/.agent-notify"
 BANNER="$ROOT/bin/agent-banner"
 RUN="$ROOT/run"
+INBOX="$HOME/Library/Application Support/Halo/agent-inbox"
 LOG="$ROOT/sessions.log"
 ERRLOG="$ROOT/error.log"
 mkdir -p "$RUN"
@@ -45,10 +49,36 @@ elapsed_for() {     # session id -> human elapsed, and clear the stamp
 # Stack concurrent banners instead of letting them overlap.
 slot() { pgrep -x agent-banner 2>/dev/null | wc -l | tr -d ' '; }
 
-show() {            # kind state project detail elapsed sound [meta] [onclick]
+banner() {          # kind state project detail elapsed sound meta onclick: the old window
     "$BANNER" --kind "$1" --state "$2" --project "$3" --detail "$4" \
-              --elapsed "$5" --sound "$6" --meta "${7:-}" --on-click "${8:-}" \
+              --elapsed "$5" --sound "$6" --meta "$7" --on-click "$8" \
               --slot "$(slot)" >/dev/null 2>&1 &
+}
+
+halo_up() { [ "${AGENT_NOTIFY_HALO:-on}" != off ] && pgrep -xq Halo; }
+
+# One JSON file per event, renamed in whole so Halo never reads half of one.
+# Halo claims a file by deleting it; prints the path.
+to_halo() {         # jq-args... -- filter
+    mkdir -p "$INBOX" || return 1
+    local file="$INBOX/$(date +%s)-$$-$RANDOM.json"
+    jq -n "$@" > "$file.tmp" && mv "$file.tmp" "$file" && printf '%s' "$file"
+}
+
+show() {            # kind state project detail elapsed sound [meta] [onclick] [session]
+    local file=""
+    if halo_up; then
+        file=$(to_halo --arg kind "$1" --arg state "$2" --arg project "$3" --arg detail "$4" \
+            --arg elapsed "$5" --arg sound "$6" --arg meta "${7:-}" --arg onClick "${8:-}" --arg session "${9:-}" \
+            '{kind:$kind, state:$state, project:$project, detail:$detail, elapsed:$elapsed, sound:$sound,
+              meta:($meta | split("|") | map(select(length > 0))), onClick:$onClick, session:$session, duration:3}')
+    fi
+    if [ -n "$file" ]; then
+        # Still there after 3 s: Halo is hung or has Agent Alerts off. Take it back (rm is the claim) and use the banner.
+        ( sleep 3; rm "$file" 2>/dev/null && banner "$1" "$2" "$3" "$4" "$5" "$6" "${7:-}" "${8:-}" ) >/dev/null 2>&1 &
+    else
+        banner "$1" "$2" "$3" "$4" "$5" "$6" "${7:-}" "${8:-}"
+    fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$1" "$2" "$3" "$4" >> "$LOG"
 }
 
@@ -72,13 +102,16 @@ focus_script() {    # term_program tty -> AppleScript
     esac
 }
 
-trim() { cut -c1-72 | tr '\n' ' ' | sed 's/ *$//'; }
-
 case "${1:-}" in
   claude-start)
     payload=$(cat)
     id=$(printf '%s' "$payload" | jq -r '.session_id // "unknown"')
     date +%s > "$RUN/$id.start"
+    # The session went on: its alerts in Halo (a waiting one stays until this) are stale.
+    if halo_up; then
+        file=$(to_halo --arg session "$id" '{clear:$session}')
+        [ -n "$file" ] && ( sleep 3; rm -f "$file" ) >/dev/null 2>&1 &
+    fi
     # Remember which terminal (and which tab, by tty) this session lives in.
     { printf '%s\n' "${TERM_PROGRAM:-unknown}"
       ps -o tty= -p $PPID 2>/dev/null | tr -d ' ' | sed 's|^|/dev/|'
@@ -105,7 +138,7 @@ case "${1:-}" in
         click=$(focus_script "$(sed -n 1p "$term_file")" "$(sed -n 2p "$term_file")")
         rm -f "$term_file"
     fi
-    show claude done "$project" "$detail" "$(elapsed_for "$id")" Glass "$meta" "$click"
+    show claude done "$project" "$detail" "$(elapsed_for "$id")" Glass "$meta" "$click" "$id"
     ;;
 
   claude-waiting)
@@ -119,7 +152,7 @@ case "${1:-}" in
     id=$(printf '%s' "$payload" | jq -r '.session_id // "unknown"')
     click=""
     [ -f "$RUN/$id.term" ] && click=$(focus_script "$(sed -n 1p "$RUN/$id.term")" "$(sed -n 2p "$RUN/$id.term")")
-    show claude waiting "$(basename "${cwd:-$PWD}")" "$message" "" Funk "" "$click"
+    show claude waiting "$(basename "${cwd:-$PWD}")" "$message" "" Funk "" "$click" "$id"
     ;;
 
   codex)
@@ -135,7 +168,7 @@ case "${1:-}" in
         printf '%s' "$detail" | tr '\n' ' ' | grep -q '<decision>[[:space:]]*DONT_NOTIFY' && exit 0
         detail=$(printf '%s' "$detail" | tr '\n' ' ' | sed -n 's:.*<message>\(.*\)</message>.*:\1:p')
     fi
-    detail=$(printf '%s' "$detail" | trim)
+    detail=$(printf '%s' "$detail" | python3 "$ROOT/summarize.py" --clean)
     [ -n "$detail" ] || detail="turn complete"
     cwd=$(printf '%s' "$payload" | jq -r '.cwd // .["workdir"] // empty' 2>/dev/null)
     # Keep this project out of AgentNotify's visual banners. The Codex Computer
