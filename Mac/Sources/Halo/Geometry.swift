@@ -198,8 +198,8 @@ struct HaloMetrics: Equatable {
                         opacity: hasNotch ? 1 : 0)
         case .activity:
             return pill(notch.width + 2 * wing, notch.height, top: MT.Radius.control, bottom: MT.Radius.row)
-        case .flash(.agents):
-            // An agent alert: the pill grows a card under the notch row (Dynamic Island style).
+        case .flash(.agents), .flash(.tars):
+            // An agent alert or Tars: the pill grows a card under the notch row (Dynamic Island style).
             return pill(notch.width + 2 * sideStrip, notch.height + Self.alertBody, top: MT.Radius.control, bottom: MT.Radius.section)
         case .flash:
             return pill(notch.width + 2 * sideStrip, notch.height, top: MT.Radius.control, bottom: MT.Radius.card)
@@ -224,6 +224,7 @@ struct HaloMetrics: Equatable {
         precondition(size(n, .peek, .activity(.timer)) == CGSize(width: 297, height: 38))
         precondition(size(n, .flash(.timer)) == CGSize(width: 393, height: 32))
         precondition(size(n, .flash(.agents)) == CGSize(width: 393, height: 116), "an agent alert drops a card under the pill")
+        precondition(size(n, .flash(.tars)) == size(n, .flash(.agents)), "Tars uses the same card")
         precondition(n.tabStrip == 132)
         precondition(size(n, .expanded(.tray)) == CGSize(width: 449, height: 182) && size(n, .dropTarget) == n.expanded)
         precondition(n.content == CGSize(width: 413, height: 132))

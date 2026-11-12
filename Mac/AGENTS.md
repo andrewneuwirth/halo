@@ -4,7 +4,7 @@ Halo, a notch app for macOS, built on the newi tools design system (MacToolsKit'
 
 ## Stack
 
-- Swift 6.2 tools, Swift 5 language mode, SwiftPM, macOS 26. One AppKit panel hosting SwiftUI. Depends on `../../Kit` (MacToolsKit: tokens, login item) and `../Link` (the iPhone link).
+- Swift 6.2 tools, Swift 5 language mode, SwiftPM, macOS 26. One AppKit panel hosting SwiftUI. Depends on `../../Kit` (MacToolsKit: tokens, login item), `../Link` (the iPhone link) and `../TarsCore` (Tars).
 - `main.swift`: app start, launch order, `--self-check`.
 - `Theme.swift`: `HaloMotion` and `HaloType`, the only motion timings and font sizes.
 - `Geometry.swift`: `NotchGeometry` (which screen, how big the notch is), `HaloMetrics` (every derived size), `NotchShape`.
@@ -27,7 +27,8 @@ Halo, a notch app for macOS, built on the newi tools design system (MacToolsKit'
 - `Modules/ClosedLid.swift`: Keep Awake's Closed Lid option: `sudo -n /usr/bin/pmset -a disablesleep 1|0` (only those two commands, through a NOPASSWD sudoers rule; never a password prompt, never a sudoers write), the journal, the watchdog, the backstop script and launch agent, the battery guard. See "Closed Lid" below.
 - `Link/Link.swift`: `LinkModule`, the iPhone companion's Mac side (`HaloLinkHost`). No tab (`showsTab = false`: the strip holds six); it shows as a flash pill and opens on itself. `SystemVolume` (CoreAudio output volume). `Link/LinkCheck.swift`: `--link-check`, the same module headless for the end-to-end test.
 - `Vendor/mediaremote-adapter/`: upstream at commit 14eed93 (BSD 3-Clause), built by `build.sh` with cmake into `build/adapter/` and bundled (framework, perl script, licence text), never linked. `Media.swift` runs it as a perl child (`stream`), starts it again if it dies (2 s, then every 60 s while it keeps dying), and sends commands as one-shot processes. The stream is read, and artwork shrunk to 256 px, off the main thread.
-- `Halo.entitlements`: the Location entitlement. The hardened runtime refuses Location without it, silently: no prompt and the Weather page stays on `Loading Weather`.
+- `Modules/Tars.swift`: `TarsModule` (no tab): Tars, the voice assistant, from `../TarsCore` (`TarsSession`). See "Tars" below.
+- `Halo.entitlements`: the Location entitlement; for Tars `device.audio-input`, `personal-information.addressbook` and `.calendars`. The hardened runtime refuses Location without it, silently: no prompt and the Weather page stays on `Loading Weather`.
 
 ## Commands
 
@@ -86,6 +87,14 @@ open -a /Applications/Halo.app --args --open notes   # launch open on a page (an
 - `~/Library/Application Support/Halo/`: `weather.json`, `tray.json`, `notes.json` (newest first, blank notes dropped).
 - Per-app volume levels are memory only: quitting Halo gives every app its own sound back.
 - `~/Library/Caches/com.example.halo/lyrics/`: lyric hits.
+
+## Tars (`Modules/Tars.swift`)
+
+- Moving from Command Center (`~/Developer/Tars/Command-Center`) in stages; the code is `../TarsCore` (read its `AGENTS.md`). Stage 3: Halo's Tars works but is off by default; Command Center's is still the active one.
+- Switch: `Tars Wake Word` (UserDefaults `tars`, default off). On: a `TarsSession` is made (mic only while the wake word is trained; CoreAudio listeners, no polling) and the wheel-tap notification `com.example.tars.toggle` (posted by `~/.hammerspoon/mouse_layer.lua`) is observed. Off: the session is shut down and dropped. Only one app may have Tars on: Command Center ignores its wake word and the wheel while Halo's `tars` is on, and Halo's wake word pauses while another app (Command Center included) records from the mic.
+- Data: the wake word is the wake word file is shared with the Tars app, not copied; Tars keeps its notes and memory in its own folder. Log: `~/Library/Logs/Halo/Tars.log`. `Speak Replies` is Halo's own UserDefaults `tars.speakReplies`.
+- Not here yet (Command Center only until stage 4): the dashboard and focus timer, tests, iPad sharing, Claude sessions, remote control, the phone's Tars tab. Pointing, gaze and the face check are gone by design: "this window" is the one under the pointer, else the front one.
+- Never `./build.sh --install` while a Tars timer is running (it dies with the app).
 
 ## Agent alerts (`Modules/Agents.swift`)
 

@@ -18,7 +18,10 @@ enum NotchLogic {
                                  fullscreen: Bool, hasNotch: Bool, hasGeometry: Bool) -> NotchState {
         guard hasGeometry else { return .hidden }
         // An agent alert shows over fullscreen too, like the banner it replaced (it is a window, not a notification).
-        if fullscreen, active.contains(where: { $0.id == .agents && $0.signal == .urgent }) { return .flash(.agents) }
+        // Tars too: he asked, so the answer shows wherever he is.
+        if fullscreen, let card = [ModuleID.tars, .agents].first(where: { id in active.contains { $0.id == id && $0.signal == .urgent } }) {
+            return .flash(card)
+        }
         guard hasNotch || !fullscreen else { return .hidden }
         guard !fullscreen, let first = active.first else { return .idle }
         return first.signal == .urgent ? .flash(first.id) : .activity(first.id)
@@ -54,6 +57,9 @@ enum NotchLogic {
         precondition(rest([music, alert], fullscreen: true) == .flash(.agents), "an agent alert shows over fullscreen")
         precondition(rest([alert], fullscreen: true, hasNotch: false) == .flash(.agents))
         precondition(rest([alert], hasGeometry: false) == .hidden)
+        let tars = (id: ModuleID.tars, signal: HaloSignal.urgent)
+        precondition(rest([tars, alert]) == .flash(.tars), "Tars sits above agent alerts")
+        precondition(rest([music, alert, tars], fullscreen: true) == .flash(.tars), "Tars shows over fullscreen")
     }
 }
 

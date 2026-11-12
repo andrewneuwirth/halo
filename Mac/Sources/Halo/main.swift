@@ -5,7 +5,7 @@ MainActor.assumeIsolated {
     // The module list. A later module = one new ModuleID case, one file, one entry here.
     let modules: [any HaloModule] = [NowPlayingModule(), LyricsModule(), TimerModule(), NotesModule(),
                                      WeatherModule(), DevicesModule(), TrayModule(), ControlsModule(), LinkModule(), HUDModule(), KeepAwakeModule(),
-                                     AgentsModule()]
+                                     AgentsModule(), TarsModule()]
 
     if CommandLine.arguments.contains("--self-check") {
         HaloMetrics.selfCheck()

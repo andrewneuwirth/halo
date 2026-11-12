@@ -4,7 +4,7 @@ import MacToolsKit
 
 enum ModuleID: String, CaseIterable, Codable {
     case nowPlaying, lyrics, timer, notes, weather, devices, tray, controls   // this order is the tab order
-    case link, hud, awake, agents                                    // no tab (showsTab false)
+    case link, hud, awake, agents, tars                              // no tab (showsTab false)
 }
 
 /// What a module wants from the collapsed notch right now.
@@ -88,7 +88,7 @@ protocol NotchCaption: AnyObject {
 }
 
 /// A module whose flash pill grows into a card under the notch row (an agent alert), `HaloMetrics.alertBody` tall.
-/// Only `.agents` flashes this way (the size is fixed in `HaloMetrics.shape`).
+/// Only `.agents` and `.tars` flash this way (the size is fixed in `HaloMetrics.shape`).
 @MainActor
 protocol NotchAlert: AnyObject {
     func alertBody() -> AnyView

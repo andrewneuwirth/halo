@@ -4,12 +4,12 @@ import PackageDescription
 let package = Package(
     name: "Halo",
     platforms: [.macOS(.v26)],
-    dependencies: [.package(path: "../../Kit"), .package(path: "../Link")],
+    dependencies: [.package(path: "../../Kit"), .package(path: "../Link"), .package(path: "../TarsCore")],
     targets: [
         .executableTarget(
             name: "Halo",
             dependencies: [.product(name: "MacToolsKit", package: "Kit"), .product(name: "HaloLink", package: "Link"),
-                           "HaloLockScreen"],
+                           .product(name: "TarsCore", package: "TarsCore"), "HaloLockScreen"],
             path: "Sources/Halo",
             exclude: ["LockScreen"],   // its own target below, shared with the probe
             swiftSettings: [.swiftLanguageMode(.v5)]
