@@ -8,7 +8,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Halo",
-            dependencies: [.product(name: "MacToolsKit", package: "Kit"), .product(name: "HaloLink", package: "HaloLink"),
+            dependencies: [.product(name: "MacToolsKit", package: "Kit"), .product(name: "HaloLink", package: "Link"),
                            "HaloLockScreen"],
             path: "Sources/Halo",
             exclude: ["LockScreen"],   // its own target below, shared with the probe

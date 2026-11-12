@@ -1,12 +1,12 @@
 # AGENTS.md: AgentNotify
 
-**Now the fallback.** Since 2026-11-12 alerts show in Halo's notch (`../Halo`, `Modules/Agents.swift`): `notify.sh` writes each one as JSON into `~/Library/Application Support/Halo/agent-inbox/` and only runs `agent-banner` when Halo isn't running or hasn't taken the file within 3 s (or Halo's `Agent Alerts` switch is off). `AGENT_NOTIFY_HALO=off` forces the banner, to test the fallback. Keep the banner binary installed.
+**Now the fallback.** Since 2026-11-12 alerts show in Halo's notch (`../Mac`, `Sources/Halo/Modules/Agents.swift`): `notify.sh` writes each one as JSON into `~/Library/Application Support/Halo/agent-inbox/` and only runs `agent-banner` when Halo isn't running or hasn't taken the file within 3 s (or Halo's `Agent Alerts` switch is off). `AGENT_NOTIFY_HALO=off` forces the banner, to test the fallback. Keep the banner binary installed.
 
 An always-on-top banner for Claude Code and Codex sessions ("done" / "waiting for you", project, last reply, elapsed time, tool/file chips). It's a borderless window, not a notification, so Do Not Disturb, Focus and fullscreen apps don't hide it. Clicking it runs an AppleScript that focuses the terminal tab that fired it.
 
 ## Stack
 
-- Swift 6.2 tools (Swift 5 mode), SwiftPM, macOS 26. One executable target `AgentNotify` (`Sources/AgentNotify/main.swift`, `Banner.swift`), AppKit + SwiftUI. Colours and radii come from `../Kit` (MacToolsKit), so the banner follows light and dark like the rest of the Mac Tools family.
+- Swift 6.2 tools (Swift 5 mode), SwiftPM, macOS 26. One executable target `AgentNotify` (`Sources/AgentNotify/main.swift`, `Banner.swift`), AppKit + SwiftUI. Colours and radii come from `../../Kit` (MacToolsKit), so the banner follows light and dark like the rest of the Mac Tools family.
 - `scripts/notify.sh` (bash, needs `jq`) and `scripts/summarize.py` (python3 stdlib): tracked copies of the live hook scripts.
 
 ## Commands
