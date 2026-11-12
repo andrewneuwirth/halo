@@ -1,0 +1,15 @@
+# Build output
+.build/
+build/
+DerivedData/
+.swiftpm/
+*.app
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+
+# Local scratch
+.DS_Store
+scratch/
+*.log

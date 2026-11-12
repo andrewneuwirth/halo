@@ -1,0 +1,762 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0F81E51C6CADDC1818FD556A /* NowPlayingCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5418417B7DBD79B318326C4C /* NowPlayingCard.swift */; };
+		13034EDFF8BB243BD24A35BF /* HaloLink in Frameworks */ = {isa = PBXBuildFile; productRef = 45B0CB1EF1DEEDC74BC106E1 /* HaloLink */; };
+		1B66F2D35F1C5E762777BF9A /* PairingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD3BB3D0F258E0C04348CADF /* PairingModel.swift */; };
+		1C403D75FA03577C68587C3A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD0702880691E425C535EB1 /* Theme.swift */; };
+		2CAC3726807B2A5B3AF4C04F /* HaloPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAEEF9323914D4DA9DC4BB49 /* HaloPhoneApp.swift */; };
+		3D12FB458009C739ACFB5108 /* SendCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 721A3DA62C20AAA47B9D846D /* SendCard.swift */; };
+		4782A9A5C9675546D9C12E0C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C625F2FC2165C64E86CDB91 /* HomeView.swift */; };
+		5F0C72993C4E38952229FB99 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FFFA9FC5DFCB960DDAFCFA /* ShareViewController.swift */; };
+		6779724C154E1E0B0735A59F /* SharedInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B30FC5FF0D27DF1C20AEB2 /* SharedInbox.swift */; };
+		6811044003A0378B7FB03A2E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4968A8BD5ACEFDC29FA22672 /* SettingsView.swift */; };
+		6C91573B067AC0AE020B8163 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4FB629C3E0DC16BE0C7590DC /* Assets.xcassets */; };
+		7F1165FFE68582030408062F /* ConnectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6512A86901575188775705FD /* ConnectionHeader.swift */; };
+		868AC0FA63DED488E5F35E78 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD0702880691E425C535EB1 /* Theme.swift */; };
+		9A1EE400BCCEC3E23CDF3619 /* HaloShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BD8CCF057C6BA41B7AB7E739 /* HaloShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9BBBD2538DEEB920CBB0F930 /* SendItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBE8E0711BCFF75B1AF7E07 /* SendItem.swift */; };
+		9CDB8D96D67BC14B31D1CB59 /* ActionRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DC61B37377B93519CE990A /* ActionRows.swift */; };
+		9F025C596A080C8938FCDAFE /* SendItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBE8E0711BCFF75B1AF7E07 /* SendItem.swift */; };
+		AEC3EA3E5741969D86E54D10 /* LinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E489ED1017BC2A22C5A9C997 /* LinkService.swift */; };
+		AF3E3E6B0313BAD2F77D3130 /* HaloPhoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F7E4ED1560A78C54E28CAA /* HaloPhoneTests.swift */; };
+		B069C58E9C50CE1F3211F545 /* ConnectionStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201EB5AD298816AF2E5A7E71 /* ConnectionStatus.swift */; };
+		B8403A823D63965A493D9CC5 /* IncomingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF44AD9FE1F11C071770569 /* IncomingModel.swift */; };
+		BB53B0588C925E3ADDAB0AEB /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4B44DB3CD135834379F1BA /* Components.swift */; };
+		BC2F734DC3489DBF347FB1E6 /* MockLinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37EAB420A3F6FD05B8124A4F /* MockLinkService.swift */; };
+		BCA3076E3DE991DF337C2935 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A40356CBD55792692001E2 /* AppSettings.swift */; };
+		BED692F7905E83898C9FE8B0 /* IncomingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E8F8E991FD7F41ADB66D4E /* IncomingSheet.swift */; };
+		C450E7BBB364599684ED64AD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AEFAA31D0E61A3D631969B44 /* PrivacyInfo.xcprivacy */; };
+		CF501226863BF0D485CA4D42 /* LiveLinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A6D8EA46A111714803021C /* LiveLinkService.swift */; };
+		D988B6B91A6AD9F98A454FC2 /* ItemLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BFC171897C4D7D5F3C51AD7 /* ItemLoader.swift */; };
+		F17EA22A6A686E37A1DD94C8 /* PairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26812F777D48DA94E38786A3 /* PairingView.swift */; };
+		F33289FD3465204172A030ED /* LiveLinkEndToEndTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF35BFB668509C7E1AEFE5F /* LiveLinkEndToEndTests.swift */; };
+		F4535C792266FD01E638D1BA /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B22831545F9345E051D51FB /* HomeModel.swift */; };
+		F8BD31FE35C2A2E8FD4B8566 /* ItemLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BFC171897C4D7D5F3C51AD7 /* ItemLoader.swift */; };
+		F8D1ED6699CA488FFD777B1A /* TransferRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19218DD6A160AEF413EF18FA /* TransferRows.swift */; };
+		FBD95A33FC2988925D4EFF32 /* SharedInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B30FC5FF0D27DF1C20AEB2 /* SharedInbox.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		27CCF5F02305288359523018 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 627E4E4DEC458E91049F98CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A06C61A1C2D12BB7C55FF0A2;
+			remoteInfo = HaloPhone;
+		};
+		CDB31101A5A2A1AF75BF8DF4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 627E4E4DEC458E91049F98CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 46FE9787CABF2313ED53C056;
+			remoteInfo = HaloShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C7496D0B966A90D817DE7B4F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9A1EE400BCCEC3E23CDF3619 /* HaloShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		01875D161992F82500CBDBDF /* HaloShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HaloShare.entitlements; sourceTree = "<group>"; };
+		19218DD6A160AEF413EF18FA /* TransferRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRows.swift; sourceTree = "<group>"; };
+		1E97EFF0B1145FF14C899030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		201EB5AD298816AF2E5A7E71 /* ConnectionStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatus.swift; sourceTree = "<group>"; };
+		26812F777D48DA94E38786A3 /* PairingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingView.swift; sourceTree = "<group>"; };
+		27DC61B37377B93519CE990A /* ActionRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionRows.swift; sourceTree = "<group>"; };
+		27E8F8E991FD7F41ADB66D4E /* IncomingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingSheet.swift; sourceTree = "<group>"; };
+		2EBE8E0711BCFF75B1AF7E07 /* SendItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendItem.swift; sourceTree = "<group>"; };
+		311D701462D573555280614D /* HaloPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HaloPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		37EAB420A3F6FD05B8124A4F /* MockLinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockLinkService.swift; sourceTree = "<group>"; };
+		3CF44AD9FE1F11C071770569 /* IncomingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingModel.swift; sourceTree = "<group>"; };
+		4968A8BD5ACEFDC29FA22672 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		4B22831545F9345E051D51FB /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
+		4FB629C3E0DC16BE0C7590DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5418417B7DBD79B318326C4C /* NowPlayingCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingCard.swift; sourceTree = "<group>"; };
+		59A40356CBD55792692001E2 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		5BF35BFB668509C7E1AEFE5F /* LiveLinkEndToEndTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveLinkEndToEndTests.swift; sourceTree = "<group>"; };
+		6512A86901575188775705FD /* ConnectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionHeader.swift; sourceTree = "<group>"; };
+		71F7E4ED1560A78C54E28CAA /* HaloPhoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HaloPhoneTests.swift; sourceTree = "<group>"; };
+		721A3DA62C20AAA47B9D846D /* SendCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCard.swift; sourceTree = "<group>"; };
+		7BD060E85EDCEFB10B02E4CB /* HaloLink */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HaloLink; path = ../HaloLink; sourceTree = SOURCE_ROOT; };
+		7C625F2FC2165C64E86CDB91 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		9BFC171897C4D7D5F3C51AD7 /* ItemLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLoader.swift; sourceTree = "<group>"; };
+		AEFAA31D0E61A3D631969B44 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BAEEF9323914D4DA9DC4BB49 /* HaloPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HaloPhoneApp.swift; sourceTree = "<group>"; };
+		BD8CCF057C6BA41B7AB7E739 /* HaloShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HaloShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2285E2E136D0781778841A5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C9A6D8EA46A111714803021C /* LiveLinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveLinkService.swift; sourceTree = "<group>"; };
+		CD3BB3D0F258E0C04348CADF /* PairingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingModel.swift; sourceTree = "<group>"; };
+		CF4B44DB3CD135834379F1BA /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		E489ED1017BC2A22C5A9C997 /* LinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkService.swift; sourceTree = "<group>"; };
+		E5FFFA9FC5DFCB960DDAFCFA /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		E6159CF5B6633E80365871BD /* HaloPhone.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HaloPhone.entitlements; sourceTree = "<group>"; };
+		F8B30FC5FF0D27DF1C20AEB2 /* SharedInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedInbox.swift; sourceTree = "<group>"; };
+		FCD0702880691E425C535EB1 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		FCE438F826AEC4424F527AAA /* HaloPhoneTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HaloPhoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D8E7BB63AF961E2045A6459B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				13034EDFF8BB243BD24A35BF /* HaloLink in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		06D83397E16C5839F359BFB3 /* Pairing */ = {
+			isa = PBXGroup;
+			children = (
+				CD3BB3D0F258E0C04348CADF /* PairingModel.swift */,
+				26812F777D48DA94E38786A3 /* PairingView.swift */,
+			);
+			path = Pairing;
+			sourceTree = "<group>";
+		};
+		311D5435F63E1A5973D54B16 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				59A40356CBD55792692001E2 /* AppSettings.swift */,
+				4968A8BD5ACEFDC29FA22672 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		36AB9E09E1E49BC2185DDFD0 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BAEEF9323914D4DA9DC4BB49 /* HaloPhoneApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		587A440C642BFBCF4552EA6C /* HaloPhoneTests */ = {
+			isa = PBXGroup;
+			children = (
+				71F7E4ED1560A78C54E28CAA /* HaloPhoneTests.swift */,
+				5BF35BFB668509C7E1AEFE5F /* LiveLinkEndToEndTests.swift */,
+			);
+			path = HaloPhoneTests;
+			sourceTree = "<group>";
+		};
+		74B274DD2BAFB66AD4C72A72 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				9BFC171897C4D7D5F3C51AD7 /* ItemLoader.swift */,
+				2EBE8E0711BCFF75B1AF7E07 /* SendItem.swift */,
+				F8B30FC5FF0D27DF1C20AEB2 /* SharedInbox.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		8EE539FAA0F4F648D5170D6D /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				7BD060E85EDCEFB10B02E4CB /* HaloLink */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		BFC1EB9BDE64906673AE3586 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				311D701462D573555280614D /* HaloPhone.app */,
+				FCE438F826AEC4424F527AAA /* HaloPhoneTests.xctest */,
+				BD8CCF057C6BA41B7AB7E739 /* HaloShare.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C2EF51319F6C0A6D52FC9AAD /* Link */ = {
+			isa = PBXGroup;
+			children = (
+				E489ED1017BC2A22C5A9C997 /* LinkService.swift */,
+				C9A6D8EA46A111714803021C /* LiveLinkService.swift */,
+				37EAB420A3F6FD05B8124A4F /* MockLinkService.swift */,
+			);
+			path = Link;
+			sourceTree = "<group>";
+		};
+		CB9CFA0806694E9C75B4EBE3 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				27DC61B37377B93519CE990A /* ActionRows.swift */,
+				CF4B44DB3CD135834379F1BA /* Components.swift */,
+				6512A86901575188775705FD /* ConnectionHeader.swift */,
+				201EB5AD298816AF2E5A7E71 /* ConnectionStatus.swift */,
+				4B22831545F9345E051D51FB /* HomeModel.swift */,
+				7C625F2FC2165C64E86CDB91 /* HomeView.swift */,
+				5418417B7DBD79B318326C4C /* NowPlayingCard.swift */,
+				721A3DA62C20AAA47B9D846D /* SendCard.swift */,
+				19218DD6A160AEF413EF18FA /* TransferRows.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		D32B3A2A7DA900519591B26B /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				FCD0702880691E425C535EB1 /* Theme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		D39CA352D164ABC2E0DD627D /* Incoming */ = {
+			isa = PBXGroup;
+			children = (
+				3CF44AD9FE1F11C071770569 /* IncomingModel.swift */,
+				27E8F8E991FD7F41ADB66D4E /* IncomingSheet.swift */,
+			);
+			path = Incoming;
+			sourceTree = "<group>";
+		};
+		DAF3E4DB58EA6D9093A3637C /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				CB9CFA0806694E9C75B4EBE3 /* Home */,
+				D39CA352D164ABC2E0DD627D /* Incoming */,
+				06D83397E16C5839F359BFB3 /* Pairing */,
+				311D5435F63E1A5973D54B16 /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		E2CBC44F7C9BA7698D026708 /* HaloPhone */ = {
+			isa = PBXGroup;
+			children = (
+				4FB629C3E0DC16BE0C7590DC /* Assets.xcassets */,
+				E6159CF5B6633E80365871BD /* HaloPhone.entitlements */,
+				C2285E2E136D0781778841A5 /* Info.plist */,
+				AEFAA31D0E61A3D631969B44 /* PrivacyInfo.xcprivacy */,
+				36AB9E09E1E49BC2185DDFD0 /* App */,
+				DAF3E4DB58EA6D9093A3637C /* Features */,
+				C2EF51319F6C0A6D52FC9AAD /* Link */,
+				D32B3A2A7DA900519591B26B /* Theme */,
+			);
+			path = HaloPhone;
+			sourceTree = "<group>";
+		};
+		EDDCD8BAFB1992471420EC65 = {
+			isa = PBXGroup;
+			children = (
+				E2CBC44F7C9BA7698D026708 /* HaloPhone */,
+				587A440C642BFBCF4552EA6C /* HaloPhoneTests */,
+				EFD1FA99281E7AB4A5F793C7 /* HaloShare */,
+				8EE539FAA0F4F648D5170D6D /* Packages */,
+				74B274DD2BAFB66AD4C72A72 /* Shared */,
+				BFC1EB9BDE64906673AE3586 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EFD1FA99281E7AB4A5F793C7 /* HaloShare */ = {
+			isa = PBXGroup;
+			children = (
+				01875D161992F82500CBDBDF /* HaloShare.entitlements */,
+				1E97EFF0B1145FF14C899030 /* Info.plist */,
+				E5FFFA9FC5DFCB960DDAFCFA /* ShareViewController.swift */,
+			);
+			path = HaloShare;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		46FE9787CABF2313ED53C056 /* HaloShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E41CA9526F10BA4F5461DE96 /* Build configuration list for PBXNativeTarget "HaloShare" */;
+			buildPhases = (
+				FE708431EDAE3991A3BB882C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HaloShare;
+			packageProductDependencies = (
+			);
+			productName = HaloShare;
+			productReference = BD8CCF057C6BA41B7AB7E739 /* HaloShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		50AF46F5F98A9541A7ED492C /* HaloPhoneTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ECE828492F1DFE4864921141 /* Build configuration list for PBXNativeTarget "HaloPhoneTests" */;
+			buildPhases = (
+				54265816EE27E2DDD082E5F8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2BF8915BFE61297D5CAA8430 /* PBXTargetDependency */,
+			);
+			name = HaloPhoneTests;
+			packageProductDependencies = (
+			);
+			productName = HaloPhoneTests;
+			productReference = FCE438F826AEC4424F527AAA /* HaloPhoneTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A06C61A1C2D12BB7C55FF0A2 /* HaloPhone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 348194607A03A594E9FCDAEB /* Build configuration list for PBXNativeTarget "HaloPhone" */;
+			buildPhases = (
+				43FE196F43CC3D41BC2CAA93 /* Sources */,
+				C06B205B70E2A37D6E4E3EB6 /* Resources */,
+				D8E7BB63AF961E2045A6459B /* Frameworks */,
+				C7496D0B966A90D817DE7B4F /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				335B626F2FD2879EDB7E41A9 /* PBXTargetDependency */,
+			);
+			name = HaloPhone;
+			packageProductDependencies = (
+				45B0CB1EF1DEEDC74BC106E1 /* HaloLink */,
+			);
+			productName = HaloPhone;
+			productReference = 311D701462D573555280614D /* HaloPhone.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		627E4E4DEC458E91049F98CA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					46FE9787CABF2313ED53C056 = {
+						DevelopmentTeam = TEAMID;
+						ProvisioningStyle = Automatic;
+					};
+					50AF46F5F98A9541A7ED492C = {
+						DevelopmentTeam = TEAMID;
+						ProvisioningStyle = Automatic;
+					};
+					A06C61A1C2D12BB7C55FF0A2 = {
+						DevelopmentTeam = TEAMID;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9AE7889870FE8D7DB7387BE3 /* Build configuration list for PBXProject "HaloPhone" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = EDDCD8BAFB1992471420EC65;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BA6C9F48660D596B867CADDB /* XCLocalSwiftPackageReference "../HaloLink" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BFC1EB9BDE64906673AE3586 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A06C61A1C2D12BB7C55FF0A2 /* HaloPhone */,
+				46FE9787CABF2313ED53C056 /* HaloShare */,
+				50AF46F5F98A9541A7ED492C /* HaloPhoneTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C06B205B70E2A37D6E4E3EB6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C91573B067AC0AE020B8163 /* Assets.xcassets in Resources */,
+				C450E7BBB364599684ED64AD /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		43FE196F43CC3D41BC2CAA93 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9CDB8D96D67BC14B31D1CB59 /* ActionRows.swift in Sources */,
+				BCA3076E3DE991DF337C2935 /* AppSettings.swift in Sources */,
+				BB53B0588C925E3ADDAB0AEB /* Components.swift in Sources */,
+				7F1165FFE68582030408062F /* ConnectionHeader.swift in Sources */,
+				B069C58E9C50CE1F3211F545 /* ConnectionStatus.swift in Sources */,
+				2CAC3726807B2A5B3AF4C04F /* HaloPhoneApp.swift in Sources */,
+				F4535C792266FD01E638D1BA /* HomeModel.swift in Sources */,
+				4782A9A5C9675546D9C12E0C /* HomeView.swift in Sources */,
+				B8403A823D63965A493D9CC5 /* IncomingModel.swift in Sources */,
+				BED692F7905E83898C9FE8B0 /* IncomingSheet.swift in Sources */,
+				D988B6B91A6AD9F98A454FC2 /* ItemLoader.swift in Sources */,
+				AEC3EA3E5741969D86E54D10 /* LinkService.swift in Sources */,
+				CF501226863BF0D485CA4D42 /* LiveLinkService.swift in Sources */,
+				BC2F734DC3489DBF347FB1E6 /* MockLinkService.swift in Sources */,
+				0F81E51C6CADDC1818FD556A /* NowPlayingCard.swift in Sources */,
+				1B66F2D35F1C5E762777BF9A /* PairingModel.swift in Sources */,
+				F17EA22A6A686E37A1DD94C8 /* PairingView.swift in Sources */,
+				3D12FB458009C739ACFB5108 /* SendCard.swift in Sources */,
+				9BBBD2538DEEB920CBB0F930 /* SendItem.swift in Sources */,
+				6811044003A0378B7FB03A2E /* SettingsView.swift in Sources */,
+				FBD95A33FC2988925D4EFF32 /* SharedInbox.swift in Sources */,
+				868AC0FA63DED488E5F35E78 /* Theme.swift in Sources */,
+				F8D1ED6699CA488FFD777B1A /* TransferRows.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54265816EE27E2DDD082E5F8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF3E3E6B0313BAD2F77D3130 /* HaloPhoneTests.swift in Sources */,
+				F33289FD3465204172A030ED /* LiveLinkEndToEndTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FE708431EDAE3991A3BB882C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F8BD31FE35C2A2E8FD4B8566 /* ItemLoader.swift in Sources */,
+				9F025C596A080C8938FCDAFE /* SendItem.swift in Sources */,
+				5F0C72993C4E38952229FB99 /* ShareViewController.swift in Sources */,
+				6779724C154E1E0B0735A59F /* SharedInbox.swift in Sources */,
+				1C403D75FA03577C68587C3A /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2BF8915BFE61297D5CAA8430 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A06C61A1C2D12BB7C55FF0A2 /* HaloPhone */;
+			targetProxy = 27CCF5F02305288359523018 /* PBXContainerItemProxy */;
+		};
+		335B626F2FD2879EDB7E41A9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 46FE9787CABF2313ED53C056 /* HaloShare */;
+			targetProxy = CDB31101A5A2A1AF75BF8DF4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0C2DAC91CE9A487423003187 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HaloPhone/HaloPhone.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = HaloPhone/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1EB0E7C1498F07DA69913F1B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = HaloShare/HaloShare.entitlements;
+				INFOPLIST_FILE = HaloShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		80890AA114070F33BA10AC4D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HaloPhone.app/HaloPhone";
+			};
+			name = Debug;
+		};
+		85F975499993208E05690AEB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HaloPhone.app/HaloPhone";
+			};
+			name = Release;
+		};
+		877828EA482C4824EA33BC1D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = HaloShare/HaloShare.entitlements;
+				INFOPLIST_FILE = HaloShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9B0A109CB36CB669F7532FED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = TEAMID;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A9F69B9DEC670119044F555B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = TEAMID;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BCE553B31319AB93AFD78DD9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HaloPhone/HaloPhone.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = HaloPhone/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		348194607A03A594E9FCDAEB /* Build configuration list for PBXNativeTarget "HaloPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C2DAC91CE9A487423003187 /* Debug */,
+				BCE553B31319AB93AFD78DD9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9AE7889870FE8D7DB7387BE3 /* Build configuration list for PBXProject "HaloPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9B0A109CB36CB669F7532FED /* Debug */,
+				A9F69B9DEC670119044F555B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E41CA9526F10BA4F5461DE96 /* Build configuration list for PBXNativeTarget "HaloShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				877828EA482C4824EA33BC1D /* Debug */,
+				1EB0E7C1498F07DA69913F1B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ECE828492F1DFE4864921141 /* Build configuration list for PBXNativeTarget "HaloPhoneTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				80890AA114070F33BA10AC4D /* Debug */,
+				85F975499993208E05690AEB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BA6C9F48660D596B867CADDB /* XCLocalSwiftPackageReference "../HaloLink" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../HaloLink;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		45B0CB1EF1DEEDC74BC106E1 /* HaloLink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HaloLink;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 627E4E4DEC458E91049F98CA /* Project object */;
+}

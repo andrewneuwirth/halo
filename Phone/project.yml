@@ -1,0 +1,107 @@
+# Source of truth for HaloPhone.xcodeproj. After editing: /opt/homebrew/bin/xcodegen generate
+# Info.plist and entitlements files are generated from here too; do not edit them by hand.
+name: HaloPhone
+options:
+  bundleIdPrefix: com.example.halo
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  HaloLink:
+    path: ../Link
+settings:
+  base:
+    DEVELOPMENT_TEAM: TEAMID
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: 1
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  HaloPhone:
+    type: application
+    platform: iOS
+    sources: [HaloPhone, Shared]
+    dependencies:
+      - target: HaloShare
+      - package: HaloLink
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.halo.phone
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: HaloPhone/Info.plist
+      properties:
+        CFBundleDisplayName: Halo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: Halo uses your local network to find your Mac and send things between your iPhone and your Mac. Nothing leaves your network.
+        NSBonjourServices: [_halolink._tcp]
+        NSPhotoLibraryAddUsageDescription: Halo saves photos and videos you receive from your Mac to your library. It cannot see the photos already there.
+        UILaunchScreen:
+          UIColorName: Ground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Received files live in Documents, so they show up in the Files app under "Halo".
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+    entitlements:
+      path: HaloPhone/HaloPhone.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.halo.phone]
+  HaloShare:
+    type: app-extension
+    platform: iOS
+    sources: [HaloShare, Shared, HaloPhone/Theme]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.halo.phone.share
+    info:
+      path: HaloShare/Info.plist
+      properties:
+        CFBundleDisplayName: Send To Mac
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+              NSExtensionActivationSupportsMovieWithMaxCount: 10
+              NSExtensionActivationSupportsFileWithMaxCount: 20
+              NSExtensionActivationSupportsWebURLWithMaxCount: 5
+              NSExtensionActivationSupportsText: true
+    entitlements:
+      path: HaloShare/HaloShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.halo.phone]
+  HaloPhoneTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HaloPhoneTests]
+    dependencies:
+      - target: HaloPhone
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.halo.phone.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  HaloPhone:
+    build:
+      targets:
+        HaloPhone: all
+        HaloShare: all
+        HaloPhoneTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [HaloPhoneTests]
+      # The test host app runs the fake Mac, so it never knocks on a real one (the e2e suite makes its own link).
+      commandLineArguments:
+        "-mock searching": true

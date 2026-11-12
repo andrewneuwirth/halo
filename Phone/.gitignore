@@ -1,0 +1,5 @@
+HaloPhone.xcodeproj/xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+.DS_Store
