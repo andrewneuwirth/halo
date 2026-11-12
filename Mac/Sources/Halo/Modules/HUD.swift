@@ -1,4 +1,5 @@
 import SwiftUI
+import TarsCore
 import AppKit
 import CoreAudio
 import AudioToolbox
@@ -77,9 +78,25 @@ final class HUDModule: HaloModule, MenuContributor {
             MainActor.assumeIsolated { self?.watchOutput() }
         }
         watchOutput()
+        observers.append((distributed, distributed.addObserver(forName: Notification.Name("com.example.tars.duck"),
+                                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.duckedAt = .now }
+        }))
     }
 
     private static let watchedProperties = [kAudioHardwareServiceDeviceProperty_VirtualMainVolume, kAudioDevicePropertyMute]
+
+    /// The last value the output listener heard, shown or not; the baseline for "did it actually change".
+    private var lastHeard: HUDEvent?
+    /// When Tars last announced a listening duck (TarsCore's ListenDuck posts it, from Halo or Command Center).
+    private var duckedAt = Date.distantPast
+    private static let duckQuiet: TimeInterval = 1.5
+
+    /// A level within 1% (CoreAudio's float wobble when a headset mic starts) and the same mute and device is no change.
+    nonisolated static func differs(_ a: HUDEvent, _ b: HUDEvent?) -> Bool {
+        guard case .volume(let l1, let m1, let d1) = a, let b, case .volume(let l2, let m2, let d2) = b else { return true }
+        return m1 != m2 || d1 != d2 || abs(l1 - l2) >= 0.01
+    }
 
     private func watchOutput() {
         if let watched {
@@ -98,11 +115,19 @@ final class HUDModule: HaloModule, MenuContributor {
             AudioObjectAddPropertyListenerBlock(device, &address, .main, listener)
         }
         watched = (device, listener)
+        // A new output device starts a new baseline: switching devices is not a volume change to flash.
+        lastHeard = OutputVolume.read().map { HUDEvent.volume(level: $0.level, muted: $0.muted, device: $0.device) }
     }
 
     private func volumeChanged() {
         guard enabled, let output = OutputVolume.read() else { return }
         let new = HUDEvent.volume(level: output.level, muted: output.muted, device: output.device)
+        // CoreAudio re-announces the volume when nothing changed, e.g. when a mic on the same headset (EarPods)
+        // starts for Tars or dictation. Only a real change of level or mute is news.
+        defer { lastHeard = new }
+        guard Self.differs(new, lastHeard) else { return }
+        // Tars turns the sound down while it listens and back up after; that's not the owner changing the volume.
+        guard Date.now.timeIntervalSince(max(duckedAt, ListenDuck.lastAdjusted)) > Self.duckQuiet else { return }
         // A key Halo handled (or the open page's slider) already showed this very value.
         guard !(new == event && Date.now.timeIntervalSince(shownAt) < Self.echo) else { return }
         show(new)
