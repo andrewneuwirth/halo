@@ -33,9 +33,12 @@ private struct ControlsPage: View {
     var body: some View {
         let groups = [appSettings()] + moduleSettings(registry)
         let items = groups.flatMap { $0 }
-        let toggles = items.compactMap { $0 as? MenuAction }.filter(\.isToggle)
+        // Tars's Speak Replies and Train Wake Word live on Tars's own card and the right-click menu; the page has
+        // room for the on/off switches only (132 pt).
+        let onCard: Set<String> = ["Speak Replies", "Train Wake Word…"]
+        let toggles = items.compactMap { $0 as? MenuAction }.filter { $0.isToggle && !onCard.contains($0.title) }
         // Pop-up menus (Keep Awake) before one-off chips (Pick Colour).
-        let others = items.filter { !(($0 as? MenuAction)?.isToggle ?? false) && $0.title != "Test Alert" }
+        let others = items.filter { !(($0 as? MenuAction)?.isToggle ?? false) && $0.title != "Test Alert" && !onCard.contains($0.title) }
             .sorted { $0.submenu != nil && $1.submenu == nil }
         HStack(alignment: .top, spacing: MT.Space.s18) {
             VStack(alignment: .leading, spacing: MT.Space.s6) {
@@ -69,7 +72,7 @@ private struct ControlsPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: MT.Space.s4 / 2) {   // five switches fit in 132 pt
                 ForEach(Array(toggles.enumerated()), id: \.offset) { _, item in
-                    SettingSwitch(title: item.title, on: item.state == .on) { run(item) }
+                    SettingSwitch(title: Self.short[item.title] ?? item.title, on: item.state == .on) { run(item) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,6 +82,10 @@ private struct ControlsPage: View {
         .clipped()   // never draw over the tab strip, whatever is added later
         .id(tick)
     }
+
+    /// Page labels for long menu titles, so every switch reads at one size with no "…".
+    static let short = ["Lock Screen Widgets": "Lock Screen", "Lyrics Under The Notch": "Lyrics Line",
+                        "Volume And Brightness HUD": "Volume HUD"]
 
     private func run(_ item: NSMenuItem) {
         (item as? MenuAction)?.runAction()
@@ -158,7 +165,7 @@ private struct SettingSwitch: View {
         Button(action: toggle) {
             HStack(spacing: MT.Space.s8) {
                 Text(title).font(HaloType.caption).foregroundStyle(on ? Color.mtInk : Color.mtInkMuted)
-                    .lineLimit(1).minimumScaleFactor(HaloType.microMinScale)
+                    .lineLimit(1).fixedSize()
                 Spacer(minLength: 0)
                 Capsule().fill(on ? Color.mtGood : Color.mtFillHover)
                     .frame(width: HaloMetrics.switchWidth, height: HaloMetrics.knob + MT.Space.s6)
@@ -166,7 +173,7 @@ private struct SettingSwitch: View {
                         Circle().fill(Color.mtInk).frame(width: HaloMetrics.knob + MT.Space.s4 / 2).padding(MT.Space.s4 / 2)
                     }
             }
-            .frame(height: HaloMetrics.hitRegular - MT.Space.s4)
+            .frame(height: 20)   // six switches fit the 132 pt page
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
