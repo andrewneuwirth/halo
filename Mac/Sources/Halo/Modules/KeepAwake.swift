@@ -212,7 +212,7 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
     /// What `pmset -g` says, and whose it is: Halo's, or another app's (Insomnia).
     nonisolated static func sleepLine(real: Bool?, held: Bool) -> String? {
         guard let real else { return nil }
-        return !real ? "System Sleep: Normal" : held ? "System Sleep: Off With Lid Closed" : "System Sleep: Off By Another App"
+        return !real ? "Mac Sleep: Normal" : held ? "Mac Sleep: Blocked, Even With Lid Closed" : "Mac Sleep: Blocked By Another App"
     }
 
     nonisolated static func label(_ until: Date?) -> String {
@@ -243,11 +243,11 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
         until.submenu = hours
         menu.addItem(until)
         menu.addItem(.separator())
-        menu.addItem(MenuAction("Keep Display On", on: keepsDisplay) { [weak self] in
+        menu.addItem(MenuAction("Keep Screen On Too", on: keepsDisplay) { [weak self] in
             guard let self else { return }
             self.setDisplay(!self.keepsDisplay)
         })
-        menu.addItem(MenuAction(needsSetup ? "Closed Lid Needs Setup" : "Closed Lid", on: closedLid) { [weak self] in
+        menu.addItem(MenuAction(needsSetup ? "Closed Lid Needs Setup" : "Stay Awake With Lid Closed", on: closedLid) { [weak self] in
             guard let self else { return }
             self.setClosedLid(!self.closedLid)
         })
@@ -288,8 +288,8 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
         precondition(hours.map { $0.timeIntervalSince1970 } == [3600 * 11, 3600 * 12, 3600 * 13], "the next whole hours")
         precondition(Self.label(nil) == "Indefinitely")
         precondition(Self.sleepLine(real: nil, held: false) == nil)
-        precondition(Self.sleepLine(real: true, held: false) == "System Sleep: Off By Another App")
-        precondition(Self.sleepLine(real: false, held: true) == "System Sleep: Normal", "pmset wins over Halo's belief")
+        precondition(Self.sleepLine(real: true, held: false) == "Mac Sleep: Blocked By Another App")
+        precondition(Self.sleepLine(real: false, held: true) == "Mac Sleep: Normal", "pmset wins over Halo's belief")
         ClosedLid.selfCheck()
     }
 }
@@ -325,10 +325,10 @@ private struct AwakePage: View {
                 .fixedSize()
             }
             HStack(spacing: MT.Space.s4) {
-                HaloChip(display ? "Display Stays On" : "Display May Sleep", symbol: display ? "display" : "moon") {
+                HaloChip(display ? "Screen: Stays On" : "Screen: Can Sleep", symbol: display ? "display" : "moon") {
                     module.setDisplay(!display)
                 }
-                HaloChip(module.needsSetup ? "Closed Lid Needs Setup" : module.closedLid ? "Awake With Lid Closed" : "Lid Closed Sleeps",
+                HaloChip(module.needsSetup ? "Closed Lid Needs Setup" : module.closedLid ? "Lid Closed: Stays Awake" : "Lid Closed: Sleeps",
                          symbol: "laptopcomputer") { module.setClosedLid(!module.closedLid) }
                 if on { HaloChip("Turn Off", symbol: "xmark") { module.turnOff() } }
             }
