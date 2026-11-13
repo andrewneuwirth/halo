@@ -23,6 +23,9 @@ enum HaloMotion {
     static let alertHold: Double = 3
     static let alertHoverGrace: Double = 2
     static let hapticGap: Duration = .milliseconds(500)
+    /// A finished timer rings every `timerRingGap` until dismissed, at most `timerRings` times (about a minute).
+    static let timerRingGap: Duration = .seconds(2)
+    static let timerRings = 30
 }
 
 /// Kit has no type tokens, so font sizes exist only here.

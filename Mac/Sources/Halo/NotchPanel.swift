@@ -259,6 +259,22 @@ final class NotchPanel: NSPanel {
     override var canBecomeKey: Bool { keyAllowed }
     var keyAllowed = false
 
+    /// Halo has no Edit menu (no menu bar at all), so ⌘A/C/V/X/Z never reach the notepad on their own.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let action: Selector? = switch (mods, event.charactersIgnoringModifiers?.lowercased()) {
+        case (.command, "a"): #selector(NSText.selectAll(_:))
+        case (.command, "c"): #selector(NSText.copy(_:))
+        case (.command, "v"): #selector(NSText.paste(_:))
+        case (.command, "x"): #selector(NSText.cut(_:))
+        case (.command, "z"): Selector(("undo:"))
+        case ([.command, .shift], "z"): Selector(("redo:"))
+        default: nil
+        }
+        if let action, NSApp.sendAction(action, to: nil, from: self) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
     /// The top edge is the physical top of the screen, over the menu bar: never let AppKit nudge it down.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 

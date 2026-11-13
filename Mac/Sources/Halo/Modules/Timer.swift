@@ -66,7 +66,8 @@ final class TimerModule: HaloModule, TimerStarter {
         wake = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.arm() }
+            // Only a running timer re-arms: a finished one waking later must not ring again.
+            MainActor.assumeIsolated { if case .running = self?.state { self?.arm() } }
         }
         focus.start { [weak self] new in self?.focusChanged(new) }
         remember(focus.state)
@@ -110,17 +111,28 @@ final class TimerModule: HaloModule, TimerStarter {
         arm()
     }
 
-    /// One sleep until the end. The cancelled task and the state it was armed for are the stale-result token.
+    /// One sleep until the end, then the ring. The cancelled task and the state it was armed for are the stale-result token.
     private func arm() {
         completion?.cancel()
         completion = nil
-        guard case .running(let end, _) = state else { return }
-        let armed = state
-        completion = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
-            guard !Task.isCancelled, let self, self.state == armed else { return }
-            NSSound(named: "Glass")?.play()
-            self.set(.finished)
+        switch state {
+        case .running(let end, _):
+            let armed = state
+            completion = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
+                guard !Task.isCancelled, let self, self.state == armed else { return }
+                self.set(.finished)   // arms the ring below
+            }
+        case .finished:
+            completion = Task { [weak self] in
+                for _ in 0..<HaloMotion.timerRings {
+                    guard !Task.isCancelled, self?.state == .finished else { return }
+                    NSSound(named: "Glass")?.play()
+                    try? await Task.sleep(for: HaloMotion.timerRingGap)
+                }
+            }
+        case .idle, .paused:
+            break
         }
     }
 

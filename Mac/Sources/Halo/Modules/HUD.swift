@@ -330,7 +330,8 @@ private struct HUDLeading: View {
         case .volume(let level, let muted, let device):
             HStack(spacing: MT.Space.s4) {
                 Image(systemName: OutputVolume.symbol(level: level, muted: muted))
-                Text(device)
+                // "MacBook Pro Speakers" gets cut off in the wing; other devices keep their names.
+                Text(device.hasSuffix("Speakers") ? "Speakers" : device)
             }
         case .brightness(_, let display):
             HStack(spacing: MT.Space.s4) {
