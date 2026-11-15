@@ -213,10 +213,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panels.place()
         if Onboarding.showsWalkthrough { CustomizeWindow.show(registry, walkthrough: true) }
         AppUpdater.start()   // Halo's own updates (Sparkle); the Updates module is about other apps
-        // `--open <module>`: open the notch on a page at launch, for checking pages on screen.
-        if let flag = CommandLine.arguments.firstIndex(of: "--open"), CommandLine.arguments.count > flag + 1,
-           let id = ModuleID(rawValue: CommandLine.arguments[flag + 1]) {
-            controller.expand(id)
+        // `--open <module>`: open the notch on a page at launch, for checking pages on screen. `--open customize`: the Customize window.
+        if let flag = CommandLine.arguments.firstIndex(of: "--open"), CommandLine.arguments.count > flag + 1 {
+            if CommandLine.arguments[flag + 1] == "customize" { CustomizeWindow.show(registry) }
+            if let id = ModuleID(rawValue: CommandLine.arguments[flag + 1]) { controller.expand(id) }
         }
     }
 

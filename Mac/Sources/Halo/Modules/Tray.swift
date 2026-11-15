@@ -52,7 +52,7 @@ final class TrayModule: HaloModule, FileDropReceiver {
 
     func start(_ halo: HaloContext) {
         self.halo = halo
-        store.open(HaloPaths.support.appendingPathComponent("tray.json"))
+        store.open(HaloPaths.data.appendingPathComponent("tray.json"))
     }
 
     func stop() { dragWatch?.cancel() }

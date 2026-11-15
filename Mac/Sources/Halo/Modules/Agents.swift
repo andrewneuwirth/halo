@@ -23,7 +23,7 @@ struct AgentAlert: Equatable, Identifiable {
 /// Halo watches the folder (a kernel event, nothing polls). Whoever removes a file owns it: notify.sh takes
 /// back any file still there after 3 s and shows its old banner instead, so an alert is never lost or doubled.
 enum AgentInbox {
-    static let folder = HaloPaths.support.appending(path: "agent-inbox")
+    static let folder = HaloPaths.data.appending(path: "agent-inbox")
     /// Older files are leftovers (notify.sh died before taking one back): dropped, not shown late.
     static let maxAge: TimeInterval = 60
 

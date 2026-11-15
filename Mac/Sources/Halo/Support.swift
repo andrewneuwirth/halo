@@ -5,6 +5,12 @@ enum HaloPaths {
     static let support: URL = made(.applicationSupportDirectory, "Halo")
     /// ~/Library/Caches/<bundle id>, created on first use.
     static let caches: URL = made(.cachesDirectory, Bundle.main.bundleIdentifier ?? "app.newitools.Halo")
+    /// `--demo <folder>`, for screenshots: the tray, notes, weather and agent inbox are read from <folder> instead
+    /// (so no real files, notes, place or alerts show) and Now Playing shows a sample track. nil normally.
+    static let demo: URL? = CommandLine.arguments.firstIndex(of: "--demo")
+        .flatMap { CommandLine.arguments.indices.contains($0 + 1) ? URL(fileURLWithPath: CommandLine.arguments[$0 + 1]) : nil }
+    /// Where the user's data lives: `support`, or the demo folder. Sleep and update files always stay in `support`.
+    static var data: URL { demo ?? support }
 
     private static func made(_ directory: FileManager.SearchPathDirectory, _ name: String) -> URL {
         let url = FileManager.default.urls(for: directory, in: .userDomainMask)[0].appendingPathComponent(name)

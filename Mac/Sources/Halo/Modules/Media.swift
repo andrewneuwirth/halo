@@ -95,6 +95,7 @@ final class Media {
     init() {}
 
     func start() {
+        if HaloPaths.demo != nil { showSample(); return }
         if playerObservers.isEmpty {
             // Both players announce every change here (Music leaves the modes out), so re-read on each one.
             for name in PlayerScript.notifications {
@@ -146,7 +147,7 @@ final class Media {
     }
 
     func send(_ command: MediaCommand) {
-        guard let adapter = Self.adapter else { return }
+        guard HaloPaths.demo == nil, let adapter = Self.adapter else { return }
         // Flip at once so the button answers the click; the stream then settles it.
         if var track = self.track {
             switch command {
@@ -318,6 +319,18 @@ final class Media {
     }
 
     // MARK: Artwork
+
+    /// `--demo`: a made-up track with gradient artwork, and no stream, so the real player is never read or sent to.
+    private func showSample() {
+        state = .active(Track(title: "Golden Hour", artist: "Demo Band", album: "Sample", duration: 214, elapsed: 83,
+                              stamp: .now, rate: 1, playing: true, bundleID: "com.apple.Music"))
+        let image = NSImage(size: NSSize(width: 256, height: 256), flipped: false) { rect in
+            NSGradient(colors: [NSColor(red: 0.98, green: 0.36, blue: 0.45, alpha: 1), NSColor(red: 0.78, green: 0.29, blue: 0.93, alpha: 1),
+                                NSColor(red: 0.42, green: 0.48, blue: 0.98, alpha: 1)])?.draw(in: rect, angle: -45)
+            return true
+        }
+        setArtwork(image.tiffRepresentation.flatMap(Self.thumbnail))
+    }
 
     private func setArtwork(_ new: Artwork?) {
         guard artwork !== new?.image else { return }

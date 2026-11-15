@@ -190,7 +190,7 @@ private struct WeatherCache: Codable {
     var city: String?       // the weatherCity value `place` was geocoded from
     var spot: Spot?         // the last CoreLocation fix, used when a later one fails
 
-    private static let file = HaloPaths.support.appendingPathComponent("weather.json")
+    private static let file = HaloPaths.data.appendingPathComponent("weather.json")
 
     static func load() -> WeatherCache {
         (try? JSONDecoder().decode(WeatherCache.self, from: Data(contentsOf: file))) ?? WeatherCache()

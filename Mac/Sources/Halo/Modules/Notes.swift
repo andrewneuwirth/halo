@@ -124,7 +124,7 @@ final class NotesModule: HaloModule, TypingModule {
 
     func start(_ halo: HaloContext) {
         self.halo = halo
-        store.open(HaloPaths.support.appendingPathComponent("notes.json"))
+        store.open(HaloPaths.data.appendingPathComponent("notes.json"))
         registerShortcut()
     }
 

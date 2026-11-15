@@ -58,7 +58,8 @@ swift run HaloLockProbe --self-check   # the stage-1 probe
 .build/debug/Halo --updates-check     # every update found, installs nothing
 .build/debug/Halo --updates-window    # the Updates window alone (no notch, no other module)
 .build/debug/Halo --updates-sparkle-check /Applications/<App>.app <folder>   # a Sparkle update end to end on a COPY in <folder>
-open -a /Applications/Halo.app --args --open notes   # launch open on a page (any ModuleID raw value), for screenshots
+open -a /Applications/Halo.app --args --open notes   # launch open on a page (any ModuleID raw value, or customize for the Customize window), for screenshots
+build/Halo.app/Contents/MacOS/Halo --demo <folder> --open tray   # screenshots: tray.json, notes.json, weather.json and agent-inbox/ read from <folder>, a sample track in Now Playing (quit the running Halo first)
 ```
 
 ## What differs from `docs/SPEC.md`
