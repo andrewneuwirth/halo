@@ -266,14 +266,17 @@ private enum WeatherAPI {
 
     static func reading(at spot: Spot) async -> WeatherReading? {
         let place = ["latitude": String(spot.lat), "longitude": String(spot.lon)]
-        // Air quality rides along; a failure there only leaves it out.
-        async let air = get("air-quality-api.open-meteo.com", "/v1/air-quality", place.merging(["current": "us_aqi"]) { $1 })
-        var reading = await get("api.open-meteo.com", "/v1/forecast", place.merging([
+        // Air quality rides along; a failure there only leaves it out. Typed apart: Xcode 26.0's compiler crashed on it inline.
+        let airQuery: [String: String] = place.merging(["current": "us_aqi"]) { $1 }
+        async let air: Data? = get("air-quality-api.open-meteo.com", "/v1/air-quality", airQuery)
+        let forecastQuery: [String: String] = place.merging([
             "current": "temperature_2m,apparent_temperature,weather_code,is_day",
             "daily": "temperature_2m_max,temperature_2m_min,sunrise,sunset",
             "forecast_days": "2", "timezone": "auto", "timeformat": "unixtime",
             "temperature_unit": Locale.current.measurementSystem == .us ? "fahrenheit" : "celsius",
-        ]) { $1 }).flatMap { reading(from: $0, place: spot.name, fetched: .now) }
+        ]) { $1 }
+        var reading = await get("api.open-meteo.com", "/v1/forecast", forecastQuery)
+            .flatMap { reading(from: $0, place: spot.name, fetched: .now) }
         reading?.aqi = await air.flatMap(aqi(from:))
         return reading
     }
