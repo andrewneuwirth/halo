@@ -15,8 +15,8 @@ The iPhone companion to Halo (the Mac notch app in `../Mac`). First version: sen
 ```sh
 /opt/homebrew/bin/xcodegen generate          # after editing project.yml or adding files
 SIM=$(xcrun simctl list devices | awk -F '[()]' '/Halo Phone \(/ {print $2; exit}')
-~/Developer/Mac-Tools/BuildJanitor/bin/agent-xcodebuild -project HaloPhone.xcodeproj -scheme HaloPhone -destination "id=$SIM" build > build/build.log 2>&1; echo $?
-~/Developer/Mac-Tools/BuildJanitor/bin/agent-xcodebuild -project HaloPhone.xcodeproj -scheme HaloPhone -destination "id=$SIM" test  > build/test.log 2>&1; echo $?
+xcodebuild -project HaloPhone.xcodeproj -scheme HaloPhone -destination "id=$SIM" build > build/build.log 2>&1; echo $?
+xcodebuild -project HaloPhone.xcodeproj -scheme HaloPhone -destination "id=$SIM" test  > build/test.log 2>&1; echo $?
 scripts/screens.sh                           # build, install, capture every screen into docs/screens, shut the simulator down
 ```
 
@@ -73,7 +73,7 @@ scripts/screens.sh                           # build, install, capture every scr
 ```sh
 DIR=$(mktemp -d)
 (cd ../Mac && swift build && .build/debug/Halo --link-check "$DIR" > "$DIR/log.txt") &   # headless link, pairing open, own pasteboard, keys in memory
-TEST_RUNNER_HALO_E2E_DIR="$DIR" ~/Developer/Mac-Tools/BuildJanitor/bin/agent-xcodebuild -project HaloPhone.xcodeproj \
+TEST_RUNNER_HALO_E2E_DIR="$DIR" xcodebuild -project HaloPhone.xcodeproj \
   -scheme HaloPhone -destination "id=$SIM" test -only-testing:HaloPhoneTests/LiveLinkEndToEnd > build/e2e.log 2>&1; echo $?
 pkill -TERM -f -- "--link-check"; cat "$DIR/log.txt"                                      # what the Mac side received
 ```

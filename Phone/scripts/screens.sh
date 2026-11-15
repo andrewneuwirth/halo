@@ -7,7 +7,7 @@ BUNDLE=com.example.halo.phone
 UDID=$(xcrun simctl list devices | awk -F '[()]' '/Halo Phone \(/ {print $2; exit}')
 [[ -n "$UDID" ]] || UDID=$(xcrun simctl create "Halo Phone" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5)
 if [[ "${1:-}" != "--no-build" ]]; then
-  ~/Developer/Mac-Tools/BuildJanitor/bin/agent-xcodebuild -project HaloPhone.xcodeproj -scheme HaloPhone -configuration Debug -destination "id=$UDID" \
+  xcodebuild -project HaloPhone.xcodeproj -scheme HaloPhone -configuration Debug -destination "id=$UDID" \
     -derivedDataPath build/DerivedData build > build/screens-build.log 2>&1 || { echo "build failed: build/screens-build.log"; exit 1; }
 fi
 xcrun simctl bootstatus "$UDID" -b > /dev/null

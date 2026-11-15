@@ -1,6 +1,6 @@
 # Halo: Design And Architecture Spec
 
-Halo is the owner's own notch app: a Mac Tools app at `~/Developer/Mac-Tools/Halo/Mac` (in the Halo repo), bundle id `com.example.halo`, built like Pier (SwiftPM, swift-tools 6.2, Swift 5 language mode, macOS 26, AppKit window hosting SwiftUI, depends on `../../Kit`). This file is the single source of truth for the builders. Where it and a builder's instinct disagree, this file wins; where it is silent, do the smallest thing that works.
+Halo is a notch app for macOS: a newi tools app in `Mac/` of the Halo repo, bundle id `app.newitools.Halo`, built like Pier (SwiftPM, swift-tools 6.2, Swift 5 language mode, macOS 26, AppKit window hosting SwiftUI, depends on `../../Kit`). This file is the single source of truth for the builders. Where it and a builder's instinct disagree, this file wins; where it is silent, do the smallest thing that works.
 
 Scope now (milestones 1-2): notch shell, Now Playing with controls and waveform, synced lyrics, AirPods and Mac battery, weather, quick timer and Focus status, file drop tray.
 Later, not now (seams only): per-app EQ, custom lock screen, iPhone photo catch.
