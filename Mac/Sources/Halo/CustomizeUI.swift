@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import AVFoundation
 import CoreLocation
 import MacToolsKit
 
@@ -306,7 +305,7 @@ struct PageArt: View {
                         }
                     }
                 }
-            case .link, .hud, .awake, .agents, .tars, .updates, .lockScreen:
+            default:
                 EmptyView()
             }
         }
@@ -337,9 +336,8 @@ struct PillArt: View {
         case .hud: Image(systemName: "speaker.wave.2.fill")
         case .awake: Image(systemName: "cup.and.saucer.fill")
         case .agents: Label("Claude", systemImage: "sparkles").foregroundStyle(Color.mtClaude)
-        case .tars: Label("Tars", systemImage: "waveform").foregroundStyle(Color.mtCommandCenter)
         case .updates: Image(systemName: "arrow.down.circle.fill")
-        default: EmptyView()
+        default: Image(systemName: id.symbol)
         }
     }
 
@@ -349,7 +347,6 @@ struct PillArt: View {
         case .hud: ZStack(alignment: .leading) { Bar(width: 34 * scale, height: 3 * scale); Bar(width: 22 * scale, height: 3 * scale, bright: true) }
         case .awake: Text("1:00")
         case .agents: Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.mtGood)
-        case .tars: HStack(spacing: 1.5 * scale) { ForEach([4.0, 8, 6, 9, 5], id: \.self) { Capsule().fill(Color.mtInk).frame(width: 2 * scale, height: $0 * scale) } }
         case .updates: Text("3")
         default: EmptyView()
         }
@@ -637,13 +634,6 @@ private struct PermissionsPage: View {
                                   granted: FocusMonitor.read() != .unknown) {
                         openPrivacy("Privacy_AllFiles")
                     }
-                    if store.isOn(.tars) {
-                        PermissionRow(title: "Microphone", symbol: "mic.fill", tint: .red,
-                                      text: "Tars listens for its wake word on this Mac. Audio never leaves it.",
-                                      granted: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized) {
-                            AVCaptureDevice.requestAccess(for: .audio) { _ in }
-                        }
-                    }
                 } footer: {
                     Text("Halo works without these, with less. macOS asks for the rest the first time they're needed: "
                          + "Automation (shuffle and repeat in Music and Spotify), Local Network (the iPhone), "
@@ -694,13 +684,6 @@ private struct ShortcutsPage: View {
                 ForEach(rows, id: \.1) { symbol, title, text in
                     Label { Text(title); Text(text) } icon: { SettingsIcon(symbol: symbol, tint: .purple) }
                 }
-            }
-            Section {
-                LabeledContent("Toggle Tars", value: "app.newitools.tars.toggle").textSelection(.enabled)
-            } header: {
-                Text("Automation")
-            } footer: {
-                Text("Post this distributed notification (from Hammerspoon, a script, another app) to start or stop listening.")
             }
         }
         .formStyle(.grouped)
@@ -763,7 +746,7 @@ private struct AboutPage: View {
 enum CustomizePreview {
     @Observable final class Store: CustomizeStore {
         var order: [ModuleID] = ModuleID.allCases
-        var off: Set<ModuleID> = [.tars, .updates, .agents, .weather]
+        var off: Set<ModuleID> = [.updates, .agents, .weather]
         var revision = 0
         func isOn(_ id: ModuleID) -> Bool { !off.contains(id) }
         func setOn(_ id: ModuleID, _ on: Bool) { if on { off.remove(id) } else { off.insert(id) }; revision += 1 }

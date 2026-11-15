@@ -2,79 +2,42 @@ import AppKit
 import SwiftUI
 
 /// What Customize shows for each module. Tabs (`hasTab`) can be reordered; every module can be turned off.
+struct ModuleInfo {
+    let name: String, symbol: String, detail: String
+    /// Must match the module's `showsTab` (the self-check compares them).
+    let hasTab: Bool
+    /// A self-switching module's own on/off item in its menu: the card's switch already, so not repeated under it.
+    var switchTitle: String? = nil
+
+    static let builtIn: [ModuleID: ModuleInfo] = [
+        .nowPlaying: .init(name: "Now Playing", symbol: "music.note", detail: "The song playing in any app, with controls, artwork and a waveform in the wings.", hasTab: true),
+        .lyrics: .init(name: "Lyrics", symbol: "quote.bubble", detail: "Synced lyrics, and the current line under the notch while music plays.", hasTab: true),
+        .timer: .init(name: "Timer", symbol: "timer", detail: "A quick countdown with a ring in the wings, and your Focus status.", hasTab: true),
+        .notes: .init(name: "Notes", symbol: "note.text", detail: "A notepad that opens from the notch or with Control-Option-Command-N.", hasTab: true),
+        .lights: .init(name: "Lights", symbol: "lightbulb", detail: "Your keyboard backlight, and Oasis lamps if you have them.", hasTab: true),
+        .devices: .init(name: "Devices", symbol: "headphones", detail: "AirPods and Mac battery, the sound output, and per-app volume.", hasTab: true),
+        .tray: .init(name: "Tray", symbol: "tray", detail: "Drop files on the notch to hold them for later.", hasTab: true),
+        .weather: .init(name: "Weather", symbol: "cloud.sun", detail: "Local weather, air quality, sunrise and sunset.", hasTab: true),
+        .controls: .init(name: "Controls", symbol: "slider.horizontal.3", detail: "Volume and brightness sliders and every setting, inside the notch.", hasTab: true),
+        .link: .init(name: "iPhone", symbol: "iphone", detail: "Send files, links and the clipboard to and from the Halo iPhone app.", hasTab: false),
+        .hud: .init(name: "Volume & Brightness", symbol: "speaker.wave.2", detail: "A notch HUD for the volume and brightness keys, external monitors included.", hasTab: false,
+                    switchTitle: "Volume And Brightness HUD"),
+        .awake: .init(name: "Keep Awake", symbol: "cup.and.saucer", detail: "Keep your Mac awake for a while, with a cup in the wings.", hasTab: false),
+        .agents: .init(name: "Agent Alerts", symbol: "sparkles", detail: "Claude Code and Codex alerts drop down from the notch.", hasTab: false,
+                       switchTitle: "Agent Alerts"),
+        .updates: .init(name: "Updates", symbol: "arrow.down.circle", detail: "Checks Homebrew, npm, Sparkle and App Store apps for updates once a day.", hasTab: false),
+        .lockScreen: .init(name: "Lock Screen", symbol: "lock", detail: "Battery, weather, timer and Now Playing on the lock screen.", hasTab: false),
+    ]
+}
+
 extension ModuleID: Identifiable {
     var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .nowPlaying: "Now Playing"
-        case .lyrics: "Lyrics"
-        case .timer: "Timer"
-        case .notes: "Notes"
-        case .lights: "Lights"
-        case .devices: "Devices"
-        case .tray: "Tray"
-        case .weather: "Weather"
-        case .controls: "Controls"
-        case .link: "iPhone"
-        case .hud: "Volume & Brightness"
-        case .awake: "Keep Awake"
-        case .agents: "Agent Alerts"
-        case .tars: "Tars Voice"
-        case .updates: "Updates"
-        case .lockScreen: "Lock Screen"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .nowPlaying: "music.note"
-        case .lyrics: "quote.bubble"
-        case .timer: "timer"
-        case .notes: "note.text"
-        case .lights: "lightbulb"
-        case .devices: "headphones"
-        case .tray: "tray"
-        case .weather: "cloud.sun"
-        case .controls: "slider.horizontal.3"
-        case .link: "iphone"
-        case .hud: "speaker.wave.2"
-        case .awake: "cup.and.saucer"
-        case .agents: "sparkles"
-        case .tars: "waveform"
-        case .updates: "arrow.down.circle"
-        case .lockScreen: "lock"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .nowPlaying: "The song playing in any app, with controls, artwork and a waveform in the wings."
-        case .lyrics: "Synced lyrics, and the current line under the notch while music plays."
-        case .timer: "A quick countdown with a ring in the wings, and your Focus status."
-        case .notes: "A notepad that opens from the notch or with Control-Option-Command-N."
-        case .lights: "Your keyboard backlight, and Oasis lamps if you have them."
-        case .devices: "AirPods and Mac battery, the sound output, and per-app volume."
-        case .tray: "Drop files on the notch to hold them for later."
-        case .weather: "Local weather, air quality, sunrise and sunset."
-        case .controls: "Volume and brightness sliders and every setting, inside the notch."
-        case .link: "Send files, links and the clipboard to and from the Halo iPhone app."
-        case .hud: "A notch HUD for the volume and brightness keys, external monitors included."
-        case .awake: "Keep your Mac awake for a while, with a cup in the wings."
-        case .agents: "Claude Code and Codex alerts drop down from the notch."
-        case .tars: "A voice assistant with a wake word. Needs the Tars setup from the repo."
-        case .updates: "Checks Homebrew, npm, Sparkle and App Store apps for updates once a day."
-        case .lockScreen: "Battery, weather, timer and Now Playing on the lock screen."
-        }
-    }
-
-    /// Must match each module's `showsTab` (the self-check compares them).
-    var hasTab: Bool {
-        switch self {
-        case .nowPlaying, .lyrics, .timer, .notes, .lights, .devices, .tray, .weather, .controls: true
-        case .link, .hud, .awake, .agents, .tars, .updates, .lockScreen: false
-        }
-    }
+    private var info: ModuleInfo { Self.infos[self] ?? ModuleInfo(name: rawValue, symbol: "square.dashed", detail: "", hasTab: false) }
+    var name: String { info.name }
+    var symbol: String { info.symbol }
+    var detail: String { info.detail }
+    var hasTab: Bool { info.hasTab }
+    var switchTitle: String? { info.switchTitle }
 }
 
 /// The first-launch walkthrough: shown to someone new, never to anyone who used Halo before.
@@ -121,9 +84,7 @@ enum Onboarding {
 extension ModuleRegistry: CustomizeStore {
     func options(_ id: ModuleID) -> [NSMenuItem] {
         guard isOn(id), let items = (all.first { $0.id == id } as? MenuContributor)?.menuItems() else { return [] }
-        // A self-switching module's own on/off item is the card's switch already.
-        let same: Set<String> = ["Agent Alerts", "Volume And Brightness HUD", "Tars Wake Word"]
-        return items.filter { !same.contains($0.title) }
+        return items.filter { $0.title != id.switchTitle }
     }
 
     func pairPhone() { phone?.openPairing() }

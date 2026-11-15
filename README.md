@@ -16,7 +16,6 @@ short walkthrough on first launch.
 - **Lock screen** widgets: battery, weather, timer, Now Playing.
 - **Agent alerts** from Claude Code and Codex.
 - **iPhone link**: send photos, files, links and the clipboard both ways, control music, start timers (the `Phone/` app).
-- **Tars**: an experimental voice assistant (off by default).
 
 ## Requirements
 
@@ -44,7 +43,6 @@ copy `Phone/Config/Local.example.xcconfig` to `Phone/Config/Local.xcconfig`, set
 | `Mac/` | Halo, the macOS app (SwiftPM). Notes for contributors: `Mac/AGENTS.md`, design: `Mac/docs/SPEC.md`. |
 | `Link/` | HaloLink, the encrypted local-network link both apps use (`swift test`). |
 | `Phone/` | The iPhone companion (xcodegen project). |
-| `TarsCore/` | Tars, the voice assistant package. |
 | `AgentNotify/` | The script Claude Code and Codex hooks call to send alerts to Halo. |
 | `ZenExtension/` | A browser extension that reports YouTube's length and position to Now Playing. |
 
@@ -55,5 +53,4 @@ iPhone only on your own network. Details: [PRIVACY.md](PRIVACY.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Bundled: [mediaremote-adapter](Mac/Vendor/mediaremote-adapter/LICENSE) (BSD 3-Clause) and
-[SpeexDSP](TarsCore/Sources/SpeexDSP/COPYING) (BSD).
+MIT, see [LICENSE](LICENSE). Bundled: [mediaremote-adapter](Mac/Vendor/mediaremote-adapter/LICENSE) (BSD 3-Clause).

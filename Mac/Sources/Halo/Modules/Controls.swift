@@ -33,12 +33,13 @@ private struct ControlsPage: View {
     var body: some View {
         let groups = [appSettings()] + moduleSettings(registry)
         let items = groups.flatMap { $0 }
-        // Tars's Speak Replies and Train Wake Word live on Tars's own card and the right-click menu; the page has
-        // room for the on/off switches only (132 pt).
-        let onCard: Set<String> = ["Speak Replies", "Train Wake Word…", "Oasis Lights"]   // Oasis: Customize and the right-click menu
-        let toggles = items.compactMap { $0 as? MenuAction }.filter { $0.isToggle && !onCard.contains($0.title) }
+        // The page has room for the on/off switches only (132 pt): items marked `offControls` stay on their module's
+        // Customize card and the right-click menu.
+        let onCard: Set<String> = ["Oasis Lights"]   // Oasis: Customize and the right-click menu
+        let toggles = items.compactMap { $0 as? MenuAction }.filter { $0.isToggle && !$0.offControls && !onCard.contains($0.title) }
         // Pop-up menus (Keep Awake) before one-off chips (Pick Colour).
-        let others = items.filter { !(($0 as? MenuAction)?.isToggle ?? false) && $0.title != "Test Alert" && !onCard.contains($0.title) }
+        let others = items.filter { !(($0 as? MenuAction)?.isToggle ?? false) && !(($0 as? MenuAction)?.offControls ?? false)
+            && $0.title != "Test Alert" && !onCard.contains($0.title) }
             .sorted { $0.submenu != nil && $1.submenu == nil }
         HStack(alignment: .top, spacing: MT.Space.s18) {
             VStack(alignment: .leading, spacing: MT.Space.s6) {

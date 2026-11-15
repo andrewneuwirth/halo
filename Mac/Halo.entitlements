@@ -6,12 +6,8 @@
 	<true/>
 	<key>com.apple.security.personal-information.location</key>
 	<true/>
-	<!-- Tars: without these the hardened runtime refuses silently (no prompt). -->
+	<!-- Per-app volume records app audio through CoreAudio process taps. -->
 	<key>com.apple.security.device.audio-input</key>
-	<true/>
-	<key>com.apple.security.personal-information.addressbook</key>
-	<true/>
-	<key>com.apple.security.personal-information.calendars</key>
 	<true/>
 </dict>
 </plist>

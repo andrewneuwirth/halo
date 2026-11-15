@@ -15,8 +15,7 @@ scratch/
 *.log
 ZenExtension/dist/
 
-# Tars voice: the Kokoro model and packages are local downloads (see TarsCore/tools/tars-voice/package.json)
-TarsCore/tools/tars-voice/node_modules/
-TarsCore/tools/tars-voice/models/
+# The developer's own modules, outside this repo (see Mac/Package.swift)
+Mac/Sources/Halo/Private
 config.local.env
 .claude/

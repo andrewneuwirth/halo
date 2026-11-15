@@ -23,19 +23,9 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Halo reads and sets shuffle and repeat in Music and Spotify. Tars controls the apps you ask it to: Messages (texts you've confirmed), Music, Chrome tabs, Finder and System Events.</string>
+	<string>Halo reads and sets shuffle and repeat in Music and Spotify.</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Halo turns individual apps up and down, only for apps you change in the notch. With Tars on, it also hears what your Mac is playing so it can tell your voice apart from it. Audio never leaves this Mac.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>With Tars on, Halo listens for “Tars” and your voice commands. Audio is processed on this Mac and never leaves it.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Tars turns your voice commands into text on this Mac (on-device only).</string>
-	<key>NSContactsUsageDescription</key>
-	<string>Tars looks up who you mean (“text Mom”) in Contacts. Nothing leaves this Mac, and nothing is sent without your yes.</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Tars adds the reminders you ask for to Reminders, and reads your list when you ask.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Tars answers “what's next” and “am I free at 4”, and adds events you ask for (after you confirm).</string>
+	<string>Halo turns individual apps up and down, only for apps you change in the notch. Audio never leaves this Mac.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_halolink._tcp</string>

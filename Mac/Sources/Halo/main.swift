@@ -5,10 +5,13 @@ MainActor.assumeIsolated {
     // Settings from the previous bundle id, once, before any module reads them. The self-check never touches them.
     if !CommandLine.arguments.contains("--self-check") { Migration.run() }
 
-    // The module list. A later module = one new ModuleID case, one file, one entry here.
-    let modules: [any HaloModule] = [NowPlayingModule(), LyricsModule(), TimerModule(), NotesModule(),
+    // The module list. A later module = one new ModuleID, one file, one entry here.
+    var modules: [any HaloModule] = [NowPlayingModule(), LyricsModule(), TimerModule(), NotesModule(),
                                      LightsModule(), DevicesModule(), TrayModule(), WeatherModule(), ControlsModule(), LinkModule(), HUDModule(), KeepAwakeModule(),
-                                     AgentsModule(), TarsModule(), UpdatesModule(), LockScreenModule()]
+                                     AgentsModule(), UpdatesModule(), LockScreenModule()]
+    #if HALO_PRIVATE
+    modules += privateModules()   // the optional private folder's own modules (Package.swift), after the built-in ones
+    #endif
 
     if CommandLine.arguments.contains("--self-check") {
         HaloMetrics.selfCheck()

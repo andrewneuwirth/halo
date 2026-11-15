@@ -10,7 +10,6 @@ cd Mac
 swift build && .build/debug/Halo --self-check        # must print "self-check ok"
 .build/debug/Halo --customize-preview /tmp/shots     # the Customize window and walkthrough as PNGs, made-up data
 cd ../Link && swift test                             # the iPhone link
-cd ../TarsCore && swift test                         # Tars
 ```
 
 The self-check is the Mac app's test suite: pure logic only, never your real settings, screen or hardware. New non-trivial

@@ -2,9 +2,40 @@ import SwiftUI
 import AppKit
 import MacToolsKit
 
-enum ModuleID: String, CaseIterable, Codable {
-    case nowPlaying, lyrics, timer, notes, lights, devices, tray, weather, controls   // this order is the tab order
-    case link, hud, awake, agents, tars, updates, lockScreen         // no tab (showsTab false)
+/// A module's identity, saved by its raw value (tab order, which are off, the last page). The built-in ones are below;
+/// a module compiled in from the optional private folder (see Package.swift) adds its own with `ModuleID.add`.
+struct ModuleID: RawRepresentable, Hashable, Sendable {
+    let rawValue: String
+    private init(_ raw: String) { rawValue = raw }
+    /// Known ids only, so an unknown saved name is skipped.
+    init?(rawValue: String) {
+        guard let known = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+        self = known
+    }
+
+    static let nowPlaying = ModuleID("nowPlaying"), lyrics = ModuleID("lyrics"), timer = ModuleID("timer"),
+               notes = ModuleID("notes"), lights = ModuleID("lights"), devices = ModuleID("devices"), tray = ModuleID("tray"),
+               weather = ModuleID("weather"), controls = ModuleID("controls")    // tabs; this order is the tab order
+    static let link = ModuleID("link"), hud = ModuleID("hud"), awake = ModuleID("awake"), agents = ModuleID("agents"),
+               updates = ModuleID("updates"), lockScreen = ModuleID("lockScreen")   // no tab (showsTab false)
+
+    /// The built-in ids, then any added ones. Set before any module or the registry reads it (at launch, in main).
+    nonisolated(unsafe) private(set) static var allCases: [ModuleID] = [.nowPlaying, .lyrics, .timer, .notes, .lights, .devices,
+                                                                        .tray, .weather, .controls, .link, .hud, .awake,
+                                                                        .agents, .updates, .lockScreen]
+    /// Modules whose flash pill grows a card (`NotchAlert`) and that show over fullscreen; the first urgent one wins.
+    nonisolated(unsafe) private(set) static var cards: [ModuleID] = [.agents]
+    nonisolated(unsafe) private(set) static var infos: [ModuleID: ModuleInfo] = ModuleInfo.builtIn
+
+    /// A module from the private folder: a new id after the built-in ones. `card`: its flash grows a card, above agent alerts.
+    static func add(_ raw: String, _ info: ModuleInfo, card: Bool = false) -> ModuleID {
+        let id = ModuleID(raw)
+        precondition(!allCases.contains(id), "module id \(raw) is taken")
+        allCases.append(id)
+        infos[id] = info
+        if card { cards.insert(id, at: 0) }
+        return id
+    }
 }
 
 /// What a module wants from the collapsed notch right now.
@@ -69,6 +100,8 @@ final class MenuAction: NSMenuItem {
     let isToggle: Bool
     /// A colour the Controls page draws beside the title ("#FF8000"): the last picked colour.
     var swatch: String?
+    /// Kept off the Controls page (its room is for the main switches); still on the Customize card and the right-click menu.
+    var offControls = false
 
     init(_ title: String, on: Bool? = nil, enabled: Bool = true, _ run: @escaping () -> Void) {
         self.run = run
@@ -98,7 +131,7 @@ protocol NotchCaption: AnyObject {
 }
 
 /// A module whose flash pill grows into a card under the notch row (an agent alert), `HaloMetrics.alertBody` tall.
-/// Only `.agents` and `.tars` flash this way (the size is fixed in `HaloMetrics.shape`).
+/// Only the ids in `ModuleID.cards` flash this way (the size is fixed in `HaloMetrics.shape`).
 @MainActor
 protocol NotchAlert: AnyObject {
     func alertBody() -> AnyView

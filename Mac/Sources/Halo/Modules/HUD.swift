@@ -1,5 +1,4 @@
 import SwiftUI
-import TarsCore
 import AppKit
 import CoreAudio
 import AudioToolbox
@@ -78,7 +77,7 @@ final class HUDModule: HaloModule, MenuContributor {
             MainActor.assumeIsolated { self?.watchOutput() }
         }
         watchOutput()
-        observers.append((distributed, distributed.addObserver(forName: ListenDuck.notification,
+        observers.append((distributed, distributed.addObserver(forName: Self.duckNotification,
                                                                object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.duckedAt = .now }
         }))
@@ -88,7 +87,9 @@ final class HUDModule: HaloModule, MenuContributor {
 
     /// The last value the output listener heard, shown or not; the baseline for "did it actually change".
     private var lastHeard: HUDEvent?
-    /// When Tars last announced a listening duck (TarsCore's ListenDuck posts it, from Halo or Command Center).
+    /// When another app last said it is about to turn the sound down or back up on its own (a voice assistant
+    /// ducking music while it listens). Post `app.newitools.halo.duck` just before such a change: the HUD skips it.
+    static let duckNotification = Notification.Name("app.newitools.halo.duck")
     private var duckedAt = Date.distantPast
     private static let duckQuiet: TimeInterval = 1.5
 
@@ -123,11 +124,11 @@ final class HUDModule: HaloModule, MenuContributor {
         guard enabled, let output = OutputVolume.read() else { return }
         let new = HUDEvent.volume(level: output.level, muted: output.muted, device: output.device)
         // CoreAudio re-announces the volume when nothing changed, e.g. when a mic on the same headset (EarPods)
-        // starts for Tars or dictation. Only a real change of level or mute is news.
+        // starts for dictation. Only a real change of level or mute is news.
         defer { lastHeard = new }
         guard Self.differs(new, lastHeard) else { return }
-        // Tars turns the sound down while it listens and back up after; that's not the owner changing the volume.
-        guard Date.now.timeIntervalSince(max(duckedAt, ListenDuck.lastAdjusted)) > Self.duckQuiet else { return }
+        // An app that ducks the sound while it listens and puts it back after: that's not the owner changing the volume.
+        guard Date.now.timeIntervalSince(duckedAt) > Self.duckQuiet else { return }
         // A key Halo handled (or the open page's slider) already showed this very value.
         guard !(new == event && Date.now.timeIntervalSince(shownAt) < Self.echo) else { return }
         show(new)

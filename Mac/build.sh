@@ -26,6 +26,10 @@ cp Info.plist "$APP/Contents/Info.plist"
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 echo -n "APPL????" > "$APP/Contents/PkgInfo"
 
+# The optional private folder (see Package.swift) may add usage strings and entitlements for its own modules.
+ENTITLEMENTS=Halo.entitlements
+[ -f Sources/Halo/Private/bundle.sh ] && source Sources/Halo/Private/bundle.sh
+
 IDENTITY=${SIGN_IDENTITY:-}
 [ -n "$IDENTITY" ] || IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep "Apple Development" | head -1 | sed -E 's/.*"(.*)"/\1/')
 if [ -z "$IDENTITY" ]; then
@@ -52,10 +56,10 @@ fi
 
 echo "==> Signing with $IDENTITY"
 # The hardened runtime silently refuses Location without this entitlement: no prompt, no fix.
-codesign --force --options runtime --entitlements Halo.entitlements --sign "$IDENTITY" "$APP"
+codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$APP"
 
 if [[ "${1:-}" == "--install" ]]; then
-  # A running Tars timer dies with the app.
+  # A running timer dies with the app.
   if defaults read "$BUNDLE_ID" timerEnd >/dev/null 2>&1 && [ "$(defaults read "$BUNDLE_ID" timerEnd | cut -d. -f1)" -gt "$(date +%s)" ]; then
     echo "A Halo timer is running; install after it ends." >&2; exit 1
   fi

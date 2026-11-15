@@ -54,9 +54,6 @@ Halo connects to these services, without any identifier of yours beyond what a n
 - **Updates** (off for new users): Homebrew, npm and the apps' own Sparkle update feeds, to find and install updates.
 - **Oasis Lights** (off unless you sign in): Oasis's own sign-in page and cloud, to read and set your lamps. Only the
   refresh token is kept, in your Keychain.
-- **Tars** (off by default): commands are understood on your Mac. Some requests send what you asked, and the text of
-  the window you're looking at, to Claude through your own `claude` command-line sign-in; weather and public-IP questions
-  use Open-Meteo and `api.ipify.org`; stock prices use a public quote feed.
 
 ## Where your settings live
 
