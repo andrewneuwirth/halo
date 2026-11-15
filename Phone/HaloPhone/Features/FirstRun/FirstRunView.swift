@@ -65,6 +65,7 @@ struct FirstRunView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .background(Color.haloGround.ignoresSafeArea())
+        .scrollEdgeEffectHidden(true, for: .top)
         .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.step)
         .onChange(of: model.link.state) {
             guard model.step == .typeCode else { return }

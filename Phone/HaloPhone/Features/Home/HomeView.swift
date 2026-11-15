@@ -19,14 +19,7 @@ struct HomeView: View {
             }
             .transition(.opacity)
             .background(HaloBackground(accent: model.isConnected ? model.accent : nil))
-            // No navigation bar, so give the status bar its own soft backing for content scrolling under it.
-            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background {
-                    Rectangle().fill(.ultraThinMaterial)
-                        .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-                        .ignoresSafeArea(edges: .top)
-                        .allowsHitTesting(false)
-                }
-            }
+            .scrollEdgeEffectHidden(true, for: .top)   // also the not-connected screen's scroll view
             .animation(Theme.Motion.allowed(Theme.Motion.value), value: model.accent)
             .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.isConnected)
             .toolbar(.hidden, for: .navigationBar)
@@ -90,6 +83,8 @@ struct HomeView: View {
             .listRowSpacing(0)
             .scrollContentBackground(.hidden)
             .scrollIndicators(.hidden)
+            // iOS 26 draws a light fade under the status bar; Halo's own background runs to the top instead.
+            .scrollEdgeEffectHidden(true, for: .top)
             .contentMargins(.top, Theme.Space.s12, for: .scrollContent)
             .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.sending.map(\.id))
             #if DEBUG
