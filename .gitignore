@@ -19,3 +19,6 @@ ZenExtension/dist/
 Mac/Sources/Halo/Private
 config.local.env
 .claude/
+
+# Release disk images (Kit/tools/release-app.sh)
+dist/
