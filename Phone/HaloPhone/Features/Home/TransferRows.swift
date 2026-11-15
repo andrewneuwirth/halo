@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// One transfer: kind chip, name, and "From Mac · 412 kB · 12 minutes ago". Drawn bare; the card is around it.
 struct TransferRow: View {
     let transfer: Transfer
     let accent: Color
@@ -9,22 +10,21 @@ struct TransferRow: View {
             Image(systemName: transfer.kind.symbol)
                 .font(Theme.Font.glyph)
                 .foregroundStyle(Color.haloInk)
-                .frame(width: Theme.Space.tap, height: Theme.Space.tap)
+                .frame(width: Theme.Home.chip, height: Theme.Home.chip)
                 .background(Color.haloFillInset, in: .circle)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            VStack(alignment: .leading, spacing: Theme.Space.s4) {
+            VStack(alignment: .leading, spacing: Theme.Home.tight) {
                 Text(transfer.name).font(Theme.Font.title).foregroundStyle(Color.haloInk).lineLimit(2)
                 Text(meta).font(Theme.Font.meta).foregroundStyle(transfer.state == .failed ? Color.haloBad : Color.haloInkMuted)
                 if case .inProgress(let fraction) = transfer.state {
-                    ProgressView(value: fraction).tint(accent)
+                    HomeBar(fraction: fraction, fill: accent).padding(.top, Theme.Space.s6)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(Theme.Space.s12)
+        .padding(.vertical, Theme.Space.s12)
         .contentShape(.rect)
-        .glassCard(radius: Theme.Radius.panel)
         .accessibilityElement(children: .combine)
     }
 
@@ -46,24 +46,36 @@ struct TransferRow: View {
     }
 }
 
-/// Every transfer, pushed from "See All".
-struct TransfersList: View {
+/// Transfers as one grouped card of List rows, so each keeps native swipe to delete.
+struct TransferCardRows: View {
     let model: HomeModel
+    let transfers: [Transfer]
     let accent: Color
     @Environment(\.openURL) private var openURL
 
     var body: some View {
+        ForEach(Array(transfers.enumerated()), id: \.element.id) { index, transfer in
+            Button { model.open(transfer) { openURL($0) } } label: { TransferRow(transfer: transfer, accent: accent) }
+                .buttonStyle(.plain)
+                .homeCardRow(index: index, count: transfers.count)
+                .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { model.delete(transfer) } }
+        }
+    }
+}
+
+/// Every transfer, pushed from "See All".
+struct TransfersList: View {
+    let model: HomeModel
+    let accent: Color
+
+    var body: some View {
         List {
-            ForEach(model.link.transfers) { transfer in
-                Button { model.open(transfer) { openURL($0) } } label: { TransferRow(transfer: transfer, accent: accent) }
-                    .buttonStyle(.plain)
-                    .homeRow(bottom: Theme.Space.s8)
-                    .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { model.delete(transfer) } }
-            }
+            TransferCardRows(model: model, transfers: model.link.transfers, accent: accent)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
+        .contentMargins(.top, Theme.Space.s12, for: .scrollContent)
         .background(HaloBackground(accent: nil))
         .navigationTitle("Transfers")
         .navigationBarTitleDisplayMode(.inline)
@@ -75,6 +87,25 @@ extension View {
     func homeRow(bottom: CGFloat) -> some View {
         listRowInsets(EdgeInsets(top: 0, leading: Theme.Space.screen, bottom: bottom, trailing: Theme.Space.screen))
             .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
+
+    /// One row of a grouped Home card in a List: the card's surface behind just this row, rounded at the
+    /// card's ends, a hairline between rows, and the section gap after the last.
+    func homeCardRow(index: Int, count: Int) -> some View {
+        let isFirst = index == 0, isLast = index == count - 1
+        let top = isFirst ? Theme.Radius.section : 0, bottom = isLast ? Theme.Radius.section : 0
+        let gap = isLast ? Theme.Space.s26 : 0
+        return padding(.horizontal, Theme.Home.rowInset)
+            .overlay(alignment: .top) { if !isFirst { HomeHairline().padding(.horizontal, Theme.Home.rowInset) } }
+            .listRowInsets(EdgeInsets(top: 0, leading: Theme.Space.screen, bottom: gap, trailing: Theme.Space.screen))
+            .listRowBackground(
+                UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                       bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+                    .fill(Color.haloSurface)
+                    .padding(.horizontal, Theme.Space.screen)
+                    .padding(.bottom, gap)
+            )
             .listRowSeparator(.hidden)
     }
 }

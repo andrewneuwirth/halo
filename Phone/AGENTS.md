@@ -30,10 +30,13 @@ scripts/screens.sh                           # build, install, capture every scr
 - `HaloPhone/Link/MockLinkService.swift`: the fake Mac. Pairing code `123456`.
 - `HaloPhone/Link/LiveLinkService.swift`: the real link, `HaloLinkClient` mapped onto `LinkService`. The only file that imports HaloLink (its clashing names come in as `HaloLinkTransfer`, `HaloLinkMediaCommand`, `HaloLinkMacAction`, `HaloLinkError`).
 - `HaloPhone/App/HaloPhoneApp.swift`: `makeLink()` is the one place that picks the service: `LiveLinkService`, or the mock with `-mock` (Debug only).
-- `HaloPhone/Features/Home/`: `HomeModel` (all home state and intents), `ConnectionStatus` (header copy per state), `HomeView` and its cards.
-- `HaloPhone/Features/Pairing/`, `Incoming/`, `Settings/`: each a model plus a view.
+- `HaloPhone/Features/Home/`: `HomeModel` (all home state and intents), `ConnectionStatus` (title, detail, badge and action per state), `HomeView` (connected: header, `MacCard`, `SendCard` pill, `SendingCard`, `NowPlayingCard`, `ActionsCard`, grouped Recent Transfers; not connected: `ConnectionStateView`, one full-screen state). Cards are solid (`homeCard()` in Theme's Home section), not glass.
+- `HaloPhone/Features/Launch/`: `HaloRing` (the icon's 8-segment ring, also the searching indicator in place of spinners) and `LaunchOverlay` (0.6 s: the launch ring runs a light round once, then shrinks into Home's status mark via `.launchTarget()`; a plain fade under Reduce Motion). The launch screen itself is `UILaunchScreen` in project.yml: colour `Ground` + image `LaunchMark` (vector PDFs, light and dark, same geometry as the icon and `HaloRing`).
+- `HaloPhone/Features/Pairing/`, `Incoming/`, `Settings/`: each a model plus a view. Pairing has Halo's own keypad (no text field; the capsule is one VoiceOver element with Paste and Delete actions). Incoming is a fitted card (`haloFittedSheet()`).
+- `HaloPhone/Features/FirstRun/`: the one-time Set Up Halo screen (`FirstRunGate` picks it or Home at app start; done flag UserDefaults `firstRunDone`; anyone with a paired Mac skips it). Its Allow Local Network step is the first `link.start()`, so iOS's Local Network alert comes after the explanation.
+- The Start Timer sheet is `CustomTimerSheet` at the end of `Features/Home/ActionRows.swift`.
 - `Shared/` (app and extension): `SendItem`, `SharedInbox` (the App Group folder), `ItemLoader` (NSItemProvider to `SendItem`).
-- `HaloShare/ShareViewController.swift`: the "Send To Mac" share extension.
+- `HaloShare/ShareViewController.swift` + `ShareView.swift`: the "Send To Mac" share extension (a bottom card: item with size and thumbnail from `SendItem.thumbnail()`, the Mac, a status line, Done; it no longer closes by itself).
 - `HaloPhoneTests/`: Swift Testing; models are tested through the mock with zero delays. The test scheme launches the host app with `-mock searching`, so it never knocks on a real Mac. `LiveLinkEndToEndTests.swift` runs only when `HALO_E2E_DIR` is set (below).
 
 ## Rules
@@ -51,7 +54,13 @@ scripts/screens.sh                           # build, install, capture every scr
 
 - No `-mock`: the real Mac (`LiveLinkService`).
 - `-mock live|searching|pairing|connected|transferring|incoming|notFound|localNetworkDenied`: the fake Mac instead, and where it starts.
-- `-screen settings|timer`: open that sheet at launch. `-pairingCode 000000`: type a code. `-scrollBottom YES`: start at the lower half of Home.
+- `-screen settings|timer`: open that sheet at launch. `-pairingCode 000000`: type a code. `-scrollBottom YES`: start Home at Mac Actions.
+- Home states: `-mock connected` (Mac card, Send pill, remote, actions), `-mock transferring` (Sending card), `-mock searching|notFound|localNetworkDenied|pairing` (the full-screen state; Lose Connection in the ladybug menu for Connection Lost).
+- `-splash hold`: keep the launch ring on screen (the in-app copy of the launch image) for a screenshot.
+- First run: `-firstRun YES` shows the setup screen (`-mock` runs skip it unless forced; `-firstRun NO` skips it), `-firstRunStep 1|2|3` starts on that step (3 starts looking for the Mac). Try it with `-mock live -firstRun YES`.
+- Pairing: `-mock pairing` (keypad), add `-pairingCode 000000` for the wrong-code state, `-pairingCode 123456` for paired.
+- Incoming: `-mock incoming` (arrives, then the Arrival Card); add `-incomingProgress 0.67` to hold it at 67% receiving.
+- Timer: `-mock connected -screen timer`. Settings: `-mock connected -screen settings` (accessibility frame: set the simulator's text size to an accessibility size).
 - The ladybug button in the header (Debug only) triggers incoming files, failures and forget.
 
 ## How the link is wired

@@ -21,13 +21,8 @@ final class ShareViewController: UIViewController {
         host.didMove(toParent: self)
 
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
-        Task {
-            await model.save(providers)
-            if model.phase != .failed {
-                try? await Task.sleep(for: .seconds(1.6))
-                finish()
-            }
-        }
+        // No auto close: the sheet shows what was added and where it goes, and Done closes it.
+        Task { await model.save(providers) }
     }
 
     private func finish() {
@@ -45,56 +40,19 @@ final class ShareModel {
         case failed
     }
     private(set) var phase: Phase = .saving
+    /// What was added, in order; the first one is shown.
+    private(set) var items: [SendItem] = []
+    private(set) var thumbnail: CGImage?
 
     func save(_ providers: [NSItemProvider]) async {
         guard let inbox = SharedInbox.appGroup else { return phase = .failed }
-        var count = 0
         for provider in providers {
             guard let item = await ItemLoader.load(provider, makeFolder: { try inbox.newSlot() }),
                   (try? inbox.add(item)) != nil else { continue }
-            count += 1
+            items.append(item)
         }
-        guard count > 0 else { return phase = .failed }
-        phase = SharedInbox.reachableMacName.map { .added(count: count, macName: $0) } ?? .queued(count: count)
-    }
-}
-
-struct ShareView: View {
-    let model: ShareModel
-    let close: () -> Void
-
-    var body: some View {
-        VStack(spacing: Theme.Space.s12) {
-            switch model.phase {
-            case .saving:
-                ProgressView()
-                Text("Getting It Ready").font(Theme.Font.title).foregroundStyle(Color.haloInk)
-            case .added(let count, let macName):
-                Image(systemName: "checkmark.circle.fill").font(Theme.Font.glyphLarge).foregroundStyle(Color.haloGood)
-                Text(count == 1 ? "Added To Halo" : "\(count) Items Added To Halo").font(Theme.Font.title).foregroundStyle(Color.haloInk)
-                Text("Open Halo to send to \(macName).").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
-            case .queued(let count):
-                Image(systemName: "clock.fill").font(Theme.Font.glyphLarge).foregroundStyle(Color.haloWarn)
-                Text(count == 1 ? "Queued For Your Mac" : "\(count) Items Queued For Your Mac").font(Theme.Font.title).foregroundStyle(Color.haloInk)
-                Text("Your Mac is not reachable right now. Halo sends this when it connects.")
-                    .font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
-            case .failed:
-                Image(systemName: "xmark.circle.fill").font(Theme.Font.glyphLarge).foregroundStyle(Color.haloBad)
-                Text("Could Not Add This").font(Theme.Font.title).foregroundStyle(Color.haloInk)
-                Text("Halo could not read what was shared.").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
-                Button("Close", action: close).buttonStyle(.glass)
-            }
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(Theme.Space.s26)
-        .frame(maxWidth: 320)
-        .glassCard()
-        .padding(Theme.Space.screen)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(.rect)
-        .onTapGesture(perform: close)
-        .accessibilityElement(children: .combine)
-        .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.phase)
+        guard let first = items.first else { return phase = .failed }
+        thumbnail = first.thumbnail()
+        phase = SharedInbox.reachableMacName.map { .added(count: items.count, macName: $0) } ?? .queued(count: items.count)
     }
 }

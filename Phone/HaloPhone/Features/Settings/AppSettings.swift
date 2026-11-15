@@ -14,8 +14,15 @@ enum ReceiveDestination: String, CaseIterable, Identifiable, Sendable {
     var detail: String {
         switch self {
         case .ask: "Choose where each one goes when it arrives."
-        case .photos: "Photos and videos go to Photos. Other files stay in the Halo folder in Files."
-        case .files: "Everything stays in the Halo folder in the Files app."
+        case .photos: "Photos and videos go to Photos. Other files go to the Halo folder in Files."
+        case .files: "Everything goes to the Halo folder in Files."
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .ask: "questionmark.bubble"
+        case .photos: "photo"
+        case .files: "folder"
         }
     }
 }

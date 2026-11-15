@@ -8,111 +8,119 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = model.settings
         let accent = model.accent ?? Color.haloInk
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Space.s26) {
-                    Text("Settings")
-                        .font(Theme.Font.hero)
-                        .foregroundStyle(Color.haloInk)
-                        .accessibilityAddTraits(.isHeader)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HaloCloseButton(tint: accent) { dismiss() }
+                Text("Settings")
+                    .font(Theme.Font.hero)
+                    .foregroundStyle(Color.haloInk)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, Theme.Space.s26)
 
-                    macCard(accent)
+                macCard(accent).padding(.top, Theme.Space.s18)
 
-                    VStack(alignment: .leading, spacing: Theme.Space.s8) {
-                        SectionTitle(title: "Received Files")
-                        DestinationPicker(selection: $settings.destination, accent: accent)
-                        Text(settings.destination.detail)
-                            .font(Theme.Font.meta)
-                            .foregroundStyle(Color.haloInkMuted)
-                            .fixedSize(horizontal: false, vertical: true)
+                CapsLabel(title: "Save Received Files To")
+                    .padding(.horizontal, Theme.Space.s4)
+                    .padding(.top, Theme.Space.s26)
+                    .padding(.bottom, Theme.Space.s8)
+                DestinationRows(selection: $settings.destination, accent: accent)
+
+                Toggle(isOn: $settings.hapticsEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Haptics").font(Theme.Font.title).foregroundStyle(Color.haloInk)
+                        Text("A small tap when things send or arrive.").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
                     }
-
-                    Toggle("Haptics", isOn: $settings.hapticsEnabled)
-                        .toggleStyle(HaloToggleStyle(accent: accent))
-                        .padding(.horizontal, Theme.Space.s18)
-                        .padding(.vertical, Theme.Space.s12)
-                        .glassCard(radius: Theme.Radius.panel)
-
-                    if let name = model.link.pairedMacName { forgetButton(name) }
-
-                    Text(Self.version)
-                        .font(Theme.Font.digits)
-                        .foregroundStyle(Color.haloInkMuted)
-                        .frame(maxWidth: .infinity)
                 }
-                .padding(Theme.Space.screen)
-                .animation(Theme.Motion.allowed(Theme.Motion.quick), value: settings.destination)
+                .toggleStyle(HaloToggleStyle(accent: accent, symbol: "iphone.radiowaves.left.and.right"))
+                .padding(.horizontal, Theme.Space.screen)
+                .padding(.vertical, Theme.Space.s12)
+                .haloRaised()
+                .padding(.top, Theme.Space.s18)
+
+                if let name = model.link.pairedMacName { forgetButton(name).padding(.top, Theme.Space.s26) }
+
+                Text(Self.version)
+                    .font(Theme.Font.digits)
+                    .foregroundStyle(Color.haloInkMuted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, Theme.Space.s18)
             }
-            .scrollIndicators(.hidden)
-            #if DEBUG
-            // Screenshot hook: `-scrollBottom YES` starts at the bottom, like Home.
-            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "scrollBottom") ? .bottom : nil)
-            #endif
-            .background(HaloBackground(accent: model.accent))
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
+            .padding(Theme.Space.screen)
+            .animation(Theme.Motion.allowed(Theme.Motion.quick), value: settings.destination)
         }
+        .scrollIndicators(.hidden)
+        #if DEBUG
+        // Screenshot hook: `-scrollBottom YES` starts at the bottom, like Home.
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "scrollBottom") ? .bottom : nil)
+        #endif
+        .background(HaloBackground(accent: model.accent))
+        .presentationBackground(Color.haloGround)
         .tint(accent)
     }
 
-    /// The paired Mac: glyph, name and the same live pill as Home's header.
+    /// The paired Mac: glyph, name and its status on one line; stacked when the text is large.
     private func macCard(_ accent: Color) -> some View {
         let status = ConnectionStatus(model.link.state)
-        return VStack(alignment: .leading, spacing: Theme.Space.s12) {
-            HStack(spacing: Theme.Space.s12) {
-                Image(systemName: "laptopcomputer")
-                    .font(Theme.Font.glyph)
-                    .foregroundStyle(accent)
-                    .frame(width: Theme.Space.tap, height: Theme.Space.tap)
-                    .background(Color.haloFillInset, in: .rect(cornerRadius: Theme.Radius.card, style: .continuous))
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Theme.Space.s4) {
-                    Text(model.link.pairedMacName == nil ? "No Mac Paired" : "Paired Mac")
-                        .font(Theme.Font.meta)
-                        .foregroundStyle(Color.haloInkMuted)
-                    if let name = model.link.pairedMacName {
-                        Text(name).font(Theme.Font.title).foregroundStyle(Color.haloInk)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Theme.Space.s8) { StatusPill(status: status); enterCode }
-                VStack(alignment: .leading, spacing: Theme.Space.s8) { StatusPill(status: status); enterCode }
+        let name = VStack(alignment: .leading, spacing: 2) {
+            Text(model.link.pairedMacName == nil ? "No Mac Paired" : "Paired Mac")
+                .font(Theme.Font.meta)
+                .foregroundStyle(Color.haloInkMuted)
+            if let macName = model.link.pairedMacName {
+                Text(macName).font(Theme.Font.title).foregroundStyle(Color.haloInk)
             }
         }
-        .padding(Theme.Space.s18)
+        return VStack(alignment: .leading, spacing: Theme.Space.s12) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.Space.s12) {
+                    glyph(accent)
+                    name.fixedSize()
+                    Spacer(minLength: Theme.Space.s8)
+                    StatusLine(status: status)
+                }
+                VStack(alignment: .leading, spacing: Theme.Space.s8) {
+                    name.fixedSize(horizontal: false, vertical: true)
+                    StatusLine(status: status)
+                }
+            }
+            if model.link.state == .pairing {
+                Button("Enter Code") { model.sheet = .pairing }
+                    .buttonStyle(HaloPrimaryButtonStyle(fill: accent))
+            }
+        }
+        .padding(Theme.Space.screen)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard(radius: Theme.Radius.panel, tint: model.accent?.opacity(0.14))
         .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.link.state)
     }
 
-    @ViewBuilder
-    private var enterCode: some View {
-        if model.link.state == .pairing {
-            Button("Enter Code") { model.sheet = .pairing }
-                .font(Theme.Font.label)
-                .foregroundStyle(Color.haloInk)
-                .padding(.horizontal, Theme.Space.s18)
-                .frame(minHeight: Theme.Space.tap)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .buttonStyle(.plain)
-        }
+    private func glyph(_ accent: Color) -> some View {
+        Image(systemName: "laptopcomputer")
+            .font(Theme.Font.glyph)
+            .foregroundStyle(accent)
+            .frame(width: Theme.Space.tap, height: Theme.Space.tap)
+            .background(Color.haloFillInset, in: .rect(cornerRadius: Theme.Radius.card, style: .continuous))
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityHidden(true)
     }
 
+    /// A rare, risky action: outlined in red and set apart, not a loud filled block.
     private func forgetButton(_ name: String) -> some View {
         Button(role: .destructive) { isConfirmingForget = true } label: {
             Label("Forget This Mac", systemImage: "trash")
                 .font(Theme.Font.label)
                 .foregroundStyle(Color.haloBad)
-                .frame(maxWidth: .infinity, minHeight: Theme.Space.tap)
-                .padding(.vertical, Theme.Space.s4)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Theme.Space.screen)
+                .padding(.vertical, Theme.Space.s12)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Color.haloBad.opacity(0.05), in: .rect(cornerRadius: Theme.Radius.panel, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous)
+                        .strokeBorder(Color.haloBad.opacity(0.35), lineWidth: 1)
+                }
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(Color.haloBad.opacity(0.2)).interactive(),
-                     in: .rect(cornerRadius: Theme.Radius.panel, style: .continuous))
-        .padding(.top, Theme.Space.s8)   // set apart from the settings above
         .confirmationDialog("Forget \(name)?", isPresented: $isConfirmingForget, titleVisibility: .visible) {
             Button("Forget This Mac", role: .destructive) {
                 model.link.forgetMac()
@@ -131,57 +139,132 @@ struct SettingsView: View {
     }
 }
 
-/// Halo's segmented control: glass segments, the chosen one filled with the accent. Stacks at accessibility sizes.
-private struct DestinationPicker: View {
+/// Small caps section label.
+private struct CapsLabel: View {
+    let title: String
+    var body: some View {
+        Text(title)
+            .font(Theme.Font.caps)
+            .tracking(1.1)
+            .textCase(.uppercase)
+            .foregroundStyle(Color.haloInkMuted)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The connection as a coloured symbol and a word; a pulsing dot while looking, never a spinner.
+private struct StatusLine: View {
+    let status: ConnectionStatus
+
+    var body: some View {
+        HStack(spacing: Theme.Space.s6) {
+            switch status.symbol {
+            case .spinner: HaloPulseDot(color: status.color)
+            case .icon(let name): Image(systemName: name).foregroundStyle(status.color)
+            }
+            Text(status.title).font(Theme.Font.label).foregroundStyle(Color.haloInk)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Mac Status: \(status.title)")
+    }
+}
+
+/// Three radio rows in one card. Each choice explains itself before it is picked;
+/// at accessibility sizes only the chosen row keeps its explanation.
+private struct DestinationRows: View {
     @Binding var selection: ReceiveDestination
     let accent: Color
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Theme.Space.s8))
-                                                  : AnyLayout(HStackLayout(spacing: Theme.Space.s8))
-        GlassEffectContainer(spacing: Theme.Space.s8) {
-            layout {
-                ForEach(ReceiveDestination.allCases) { option in
-                    let isOn = option == selection
-                    Button { selection = option } label: {
-                        Text(option.title)
-                            .font(Theme.Font.label)
-                            .foregroundStyle(isOn ? Color.haloOnAccent : Color.haloInk)
-                            .frame(maxWidth: .infinity, minHeight: Theme.Space.tap)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(isOn ? accent : nil).interactive(), in: .capsule)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
+        VStack(spacing: 0) {
+            ForEach(ReceiveDestination.allCases) { option in
+                if option != ReceiveDestination.allCases.first { Divider().overlay(Color.haloHairline) }
+                row(option)
             }
         }
+        .clipShape(.rect(cornerRadius: Theme.Radius.panel, style: .continuous))
+        .haloRaised()
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Save To")
+        .accessibilityLabel("Save Received Files To")
+    }
+
+    private func row(_ option: ReceiveDestination) -> some View {
+        let isOn = option == selection
+        let large = typeSize.isAccessibilitySize
+        return Button { selection = option } label: {
+            HStack(alignment: .top, spacing: Theme.Space.s12) {
+                ZStack {
+                    if isOn {
+                        Circle().fill(accent)
+                        Image(systemName: "checkmark").font(Theme.Font.small.weight(.bold)).foregroundStyle(Color.haloOnAccent)
+                    } else {
+                        Circle().strokeBorder(Color.haloRingTrack, lineWidth: 2)
+                    }
+                }
+                .frame(width: 24, height: 24)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(option.title).font(Theme.Font.title).foregroundStyle(Color.haloInk)
+                    if !large || isOn {
+                        Text(option.detail).font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                if !large {
+                    Image(systemName: option.symbol)
+                        .font(Theme.Font.title)
+                        .foregroundStyle(isOn ? accent : Color.haloInkMuted)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, Theme.Space.screen)
+            .padding(.vertical, Theme.Space.s12)
+            .frame(minHeight: Theme.Space.tap)
+            .background(isOn ? accent.opacity(0.12) : .clear)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(option.title)
+        .accessibilityHint(option.detail)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-/// An accent switch instead of the green system one. Still reads as a switch to VoiceOver.
+/// A squircle accent switch instead of the green system one. Still reads as a switch to VoiceOver.
 private struct HaloToggleStyle: ToggleStyle {
     let accent: Color
+    let symbol: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: Theme.Space.s12) {
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: symbol).font(Theme.Font.glyph).foregroundStyle(accent).accessibilityHidden(true)
+                }
                 configuration.label
-                    .font(Theme.Font.title)
-                    .foregroundStyle(Color.haloInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Capsule()
+                RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                     .fill(configuration.isOn ? accent : Color.haloRingTrack)
-                    .frame(width: 52, height: 32)
+                    .frame(width: 54, height: 32)
                     .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                        Circle()
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(configuration.isOn ? Color.haloOnAccent : Color.haloSurface)
-                            .padding(Theme.Space.s4)
+                            .frame(width: 26, height: 26)
+                            .shadow(color: .haloShadow, radius: 2, y: 1)
+                            .overlay {
+                                if configuration.isOn {
+                                    Image(systemName: "checkmark").font(Theme.Font.small.weight(.bold)).foregroundStyle(accent)
+                                }
+                            }
+                            .padding(3)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.large)
                     .animation(Theme.Motion.allowed(Theme.Motion.quick), value: configuration.isOn)
             }
             .frame(minHeight: Theme.Space.tap)

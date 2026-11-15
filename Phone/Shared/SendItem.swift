@@ -1,5 +1,6 @@
 import Foundation
 import UniformTypeIdentifiers
+import ImageIO
 
 /// One thing to send to the Mac. Shared by the app and the share extension.
 nonisolated enum SendItem: Sendable, Equatable {
@@ -36,5 +37,15 @@ nonisolated enum SendItem: Sendable, Equatable {
         case .text(let text): Int64(text.utf8.count)
         case .link: nil
         }
+    }
+
+    /// A small preview of an image file, read with ImageIO so the full image is never decoded. nil for anything else.
+    func thumbnail(maxPixelSize: Int = 160) -> CGImage? {
+        guard case .file(let url) = self, kind == .photo,
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                        kCGImageSourceCreateThumbnailWithTransform: true,
+                                        kCGImageSourceThumbnailMaxPixelSize: maxPixelSize]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }

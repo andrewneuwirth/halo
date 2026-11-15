@@ -1,81 +1,85 @@
 import SwiftUI
 
+/// The top of Home: a small eyebrow over the page title, with Settings (and the Debug menu) on the right.
+/// Connected it reads Halo / Home; otherwise Not Connected / Your Mac over the full-screen state.
 struct ConnectionHeader: View {
     let model: HomeModel
 
     var body: some View {
-        let status = ConnectionStatus(model.link.state)
-        VStack(alignment: .leading, spacing: Theme.Space.s12) {
-            HStack(alignment: .top, spacing: Theme.Space.s12) {
-                Text(model.macName)
+        HStack(alignment: .center, spacing: Theme.Space.s12) {
+            VStack(alignment: .leading, spacing: Theme.Home.tight) {
+                Text(model.isConnected ? "Halo" : "Not Connected")
+                    .font(Theme.Font.eyebrow)
+                    .tracking(Theme.Home.eyebrowTracking)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.haloInkMuted)
+                Text(model.isConnected ? "Home" : "Your Mac")
                     .font(Theme.Font.hero)
                     .foregroundStyle(Color.haloInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                chrome
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Theme.Space.s8) { StatusPill(status: status); button(status.action) }
-                VStack(alignment: .leading, spacing: Theme.Space.s8) { StatusPill(status: status); button(status.action) }
-            }
-            if let detail = status.detail {
-                Text(detail)
-                    .font(Theme.Font.meta)
-                    .foregroundStyle(Color.haloInkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            chrome
         }
-        .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.link.state)
     }
 
-    /// Settings (and the debug menu in Debug builds). Chrome: it does not grow with the text size.
+    /// Chrome: it does not grow with the text size.
     private var chrome: some View {
-        GlassEffectContainer(spacing: Theme.Space.s8) {
-            HStack(spacing: Theme.Space.s8) {
-                #if DEBUG
-                DebugMenu(model: model)
-                #endif
-                Button("Settings", systemImage: "gearshape.fill") { model.sheet = .settings }
-                    .labelStyle(.iconOnly)
-                    .frame(width: Theme.Space.tap, height: Theme.Space.tap)
-                    .glassEffect(.regular.interactive(), in: .circle)
+        HStack(spacing: Theme.Space.s8) {
+            #if DEBUG
+            DebugMenu(model: model)
+            #endif
+            Button { model.sheet = .settings } label: {
+                Image(systemName: "gearshape").roundChrome()
             }
-            .font(Theme.Font.glyph)
-            .foregroundStyle(Color.haloInk)
-            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
         }
+        .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-
-    @ViewBuilder
-    private func button(_ action: ConnectionStatus.Action?) -> some View {
-        if let action {
-            Button(action.title) {
-                switch action {
-                case .tryAgain: model.link.start()
-                case .enterCode: model.sheet = .pairing
-                case .openSettings: SystemSettings.open()
-                }
-            }
-            .font(Theme.Font.label)
-            .foregroundStyle(Color.haloInk)
-            .padding(.horizontal, Theme.Space.s18)
-            .frame(minHeight: Theme.Space.tap)
-            .glassEffect(.regular.interactive(), in: .capsule)
-            .buttonStyle(.plain)
-        }
     }
 }
 
-/// The live connection pill. Home's header and the Settings sheet both show it.
+/// The Mac this phone is talking to: laptop chip, name, and a Connected dot (where the launch ring lands).
+struct MacCard: View {
+    let model: HomeModel
+
+    var body: some View {
+        HStack(spacing: Theme.Space.s12) {
+            Image(systemName: "laptopcomputer")
+                .font(Theme.Font.glyph)
+                .foregroundStyle(Color.haloGround)
+                .frame(width: Theme.Home.macChip, height: Theme.Home.macChip)
+                .background(Color.haloInk, in: .circle)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            VStack(alignment: .leading, spacing: Theme.Home.tight) {
+                Text(model.macName).font(Theme.Font.title).foregroundStyle(Color.haloInk)
+                HStack(spacing: Theme.Space.s6) {
+                    Circle().fill(Color.haloGood).frame(width: Theme.Home.dot, height: Theme.Home.dot).launchTarget()
+                    Text("Connected").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, Theme.Home.rowInset)
+        .padding(.horizontal, Theme.Space.s18)
+        .homeCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The live connection pill. The Settings sheet shows it.
 struct StatusPill: View {
     let status: ConnectionStatus
 
     var body: some View {
         HStack(spacing: Theme.Space.s8) {
             switch status.symbol {
-            case .spinner: ProgressView().controlSize(.small)
+            case .spinner:
+                SearchingRing().foregroundStyle(Color.haloInkMuted)
+                    .frame(width: Theme.Home.statusRing, height: Theme.Home.statusRing)
             case .icon(let name): Image(systemName: name).foregroundStyle(status.color)
             }
             Text(status.title).font(Theme.Font.label).foregroundStyle(Color.haloInk)
@@ -85,6 +89,17 @@ struct StatusPill: View {
         .glassEffect(.regular, in: .capsule)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Mac Status: \(status.title)")
+    }
+}
+
+extension View {
+    /// A 44 pt round chrome button face on a solid card.
+    func roundChrome() -> some View {
+        font(Theme.Font.glyph)
+            .foregroundStyle(Color.haloInk)
+            .frame(width: Theme.Space.tap, height: Theme.Space.tap)
+            .homeCard(radius: Theme.Space.tap / 2)
+            .contentShape(.circle)
     }
 }
 
@@ -105,9 +120,7 @@ struct DebugMenu: View {
                 Divider()
                 Button("Forget Mac And Search Again", systemImage: "arrow.counterclockwise") { mock.forgetMac() }
             } label: {
-                Image(systemName: "ladybug.fill")
-                    .frame(width: Theme.Space.tap, height: Theme.Space.tap)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                Image(systemName: "ladybug").roundChrome()
             }
             .accessibilityLabel("Debug Menu")
         }

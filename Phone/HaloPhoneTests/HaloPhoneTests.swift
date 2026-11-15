@@ -27,7 +27,7 @@ struct PairingTests {
         let pairing = PairingModel(link: mock)
         pairing.code = "000000"
         await pairing.submit()
-        #expect(pairing.phase == .wrongCode)
+        #expect(pairing.phase == .wrongCode(typed: "000000"))
         #expect(pairing.code.isEmpty)
         #expect(mock.state == .pairing)
         pairing.code = "1"
@@ -43,6 +43,20 @@ struct PairingTests {
         #expect(pairing.phase == .paired(macName: MockLinkService.macName))
         #expect(mock.state == .connected(macName: MockLinkService.macName))
         #expect(mock.pairedMacName == MockLinkService.macName)
+    }
+
+    @Test func keypadTypesDeletesAndPastes() {
+        let (_, mock) = makeHome(.pairing)
+        let pairing = PairingModel(link: mock)
+        for digit in [4, 8, 2] { pairing.type(digit) }
+        pairing.deleteLast()
+        #expect(pairing.code == "48")
+        pairing.paste("Code: 482 917")
+        #expect(pairing.code == "482917")
+        pairing.type(1)
+        #expect(pairing.code == "482917")
+        pairing.paste("no digits")
+        #expect(pairing.code == "482917")
     }
 
     @Test func incompleteCodeDoesNothing() async {
@@ -183,5 +197,23 @@ struct SharedInboxTests {
         #expect(items[2].kind == .photo)
         #expect(inbox.count == 0)
         #expect(FileManager.default.fileExists(atPath: source.path))
+    }
+}
+
+@MainActor
+struct FirstRunTests {
+    @Test func stepsStartLookingOnlyOnAllowLocalNetwork() {
+        let defaults = makeDefaults()
+        let mock = MockLinkService(scenario: .searching, delays: .none, defaults: defaults)
+        let setup = FirstRunModel(link: mock, defaults: defaults)
+        #expect(setup.step == .openMac)
+        setup.next()
+        #expect(setup.step == .allowNetwork)
+        #expect(mock.state == .idle)
+        setup.next()
+        #expect(setup.step == .typeCode)
+        #expect(mock.state == .searching)
+        setup.finish()
+        #expect(defaults.bool(forKey: FirstRunModel.doneKey))
     }
 }

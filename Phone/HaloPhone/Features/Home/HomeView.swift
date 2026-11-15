@@ -3,46 +3,22 @@ import QuickLook
 
 struct HomeView: View {
     @Bindable var model: HomeModel
-    @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    /// Presentation binding for See All (NavigationLink inside a List row would take over the whole row).
+    @State private var showsAllTransfers = false
 
     var body: some View {
         let accent = model.accent ?? Color.haloInk
         NavigationStack {
-            // A List (not a ScrollView) so Recent Transfers get native swipe to delete.
-            ScrollViewReader { proxy in
-            List {
-                ConnectionHeader(model: model)
-                    .homeRow(bottom: Theme.Space.s18)
-                SendCard(model: model, accent: accent, tint: model.accent)
-                    .homeRow(bottom: Theme.Space.s26)
-
-                SectionTitle(title: "Now Playing").homeRow(bottom: Theme.Space.s8)
-                NowPlayingCard(model: model, accent: accent).homeRow(bottom: Theme.Space.s26)
-
-                SectionTitle(title: "Clipboard").homeRow(bottom: Theme.Space.s8).id("clipboard")
-                ClipboardRow(model: model, tint: accent).homeRow(bottom: Theme.Space.s26)
-
-                SectionTitle(title: "Mac Actions").homeRow(bottom: Theme.Space.s8)
-                MacActionsRow(model: model, tint: accent).homeRow(bottom: Theme.Space.s26)
-
-                SectionTitle(title: "Recent Transfers").homeRow(bottom: Theme.Space.s8)
-                transfers(accent)
+            Group {
+                if model.isConnected {
+                    connected(accent)
+                } else {
+                    ConnectionStateView(model: model, accent: accent)
+                }
             }
-            .listStyle(.plain)
-            .listRowSpacing(0)
-            .scrollContentBackground(.hidden)
-            .scrollIndicators(.hidden)
-            .contentMargins(.top, Theme.Space.s8, for: .scrollContent)
-            #if DEBUG
-            // Screenshot hook: `-scrollBottom YES` starts at the lower half of the page.
-            .task {
-                guard UserDefaults.standard.bool(forKey: "scrollBottom") else { return }
-                try? await Task.sleep(for: .milliseconds(300))
-                proxy.scrollTo("clipboard", anchor: .top)
-            }
-            #endif
-            .background(HaloBackground(accent: model.accent))
+            .transition(.opacity)
+            .background(HaloBackground(accent: model.isConnected ? model.accent : nil))
             // No navigation bar, so give the status bar its own soft backing for content scrolling under it.
             .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background {
                     Rectangle().fill(.ultraThinMaterial)
@@ -52,8 +28,9 @@ struct HomeView: View {
                 }
             }
             .animation(Theme.Motion.allowed(Theme.Motion.value), value: model.accent)
+            .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.isConnected)
             .toolbar(.hidden, for: .navigationBar)
-            }
+            .navigationDestination(isPresented: $showsAllTransfers) { TransfersList(model: model, accent: accent) }
         }
         .tint(accent)
         .overlay(alignment: .top) {
@@ -83,33 +60,75 @@ struct HomeView: View {
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await model.drainInbox() } } }
     }
 
-    @ViewBuilder
-    private func transfers(_ accent: Color) -> some View {
-        if model.recent.isEmpty {
-            VStack(spacing: Theme.Space.s4) {
-                Text("Nothing Yet").font(Theme.Font.title).foregroundStyle(Color.haloInk)
-                Text("Things you send or receive show up here.").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+    /// Connected: Mac card and the Send pill, Now Playing, one Mac Actions card, Recent Transfers.
+    /// A List (not a ScrollView) so Recent Transfers keep native swipe to delete.
+    private func connected(_ accent: Color) -> some View {
+        ScrollViewReader { proxy in
+            List {
+                ConnectionHeader(model: model).homeRow(bottom: Theme.Space.s18)
+                MacCard(model: model).homeRow(bottom: Theme.Space.s12)
+                SendCard(model: model, accent: accent)
+                    .homeRow(bottom: model.sending.isEmpty ? Theme.Space.s26 : Theme.Space.s18)
+                if !model.sending.isEmpty {
+                    SendingCard(transfers: model.sending, accent: accent).homeRow(bottom: Theme.Space.s26)
+                }
+
+                SectionTitle(title: "Now Playing").homeRow(bottom: Theme.Space.s8)
+                NowPlayingCard(model: model, accent: accent).homeRow(bottom: Theme.Space.s26)
+
+                SectionTitle(title: "Mac Actions").homeRow(bottom: Theme.Space.s8).id("actions")
+                ActionsCard(model: model, accent: accent).homeRow(bottom: Theme.Space.s26)
+
+                transfersHeader.homeRow(bottom: Theme.Space.s8)
+                if model.recent.isEmpty {
+                    emptyTransfers.homeRow(bottom: Theme.Space.s26)
+                } else {
+                    TransferCardRows(model: model, transfers: model.recent, accent: accent)
+                }
             }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-            .padding(Theme.Space.s26)
-            .glassCard(radius: Theme.Radius.panel)
-            .homeRow(bottom: Theme.Space.s26)
-        } else {
-            ForEach(model.recent) { transfer in
-                Button { model.open(transfer) { openURL($0) } } label: { TransferRow(transfer: transfer, accent: accent) }
-                    .buttonStyle(.plain)
-                    .homeRow(bottom: Theme.Space.s8)
-                    .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { model.delete(transfer) } }
+            .listStyle(.plain)
+            .listRowSpacing(0)
+            .scrollContentBackground(.hidden)
+            .scrollIndicators(.hidden)
+            .contentMargins(.top, Theme.Space.s12, for: .scrollContent)
+            .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.sending.map(\.id))
+            #if DEBUG
+            // Screenshot hook: `-scrollBottom YES` starts at the lower half of the page.
+            .task {
+                guard UserDefaults.standard.bool(forKey: "scrollBottom") else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+                proxy.scrollTo("actions", anchor: .top)
             }
-            if model.link.transfers.count > HomeModel.recentLimit {
-                NavigationLink("See All (\(model.link.transfers.count))") { TransfersList(model: model, accent: accent) }
-                    .font(Theme.Font.label)
-                    .foregroundStyle(Color.haloInk)
-                    .homeRow(bottom: Theme.Space.s26)
+            #endif
+        }
+    }
+
+    private var transfersHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s8) {
+            SectionTitle(title: "Recent Transfers")
+            if !model.link.transfers.isEmpty {
+                Button { showsAllTransfers = true } label: {
+                    Text("See All").font(Theme.Font.label).foregroundStyle(Color.haloInkMuted)
+                        .frame(minHeight: Theme.Space.tap)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+                .accessibilityLabel("See All Transfers")
             }
         }
+    }
+
+    private var emptyTransfers: some View {
+        VStack(spacing: Theme.Space.s4) {
+            Text("Nothing Yet").font(Theme.Font.title).foregroundStyle(Color.haloInk)
+            Text("Things you send or receive show up here.").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .padding(Theme.Space.s26)
+        .homeCard()
     }
 }
 

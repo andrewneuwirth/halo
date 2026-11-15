@@ -55,6 +55,11 @@ final class IncomingModel {
     var transfer: Transfer? { link.transfers.first { $0.id == transferID } }
 
     var phase: Phase {
+        #if DEBUG
+        // Screenshot hook: `-incomingProgress 0.67` holds the sheet at that point of receiving.
+        let held = UserDefaults.standard.double(forKey: "incomingProgress")
+        if held > 0 { return .receiving(held) }
+        #endif
         guard let transfer else { return .failed }
         switch transfer.state {
         case .waiting: return .receiving(0)
@@ -89,6 +94,4 @@ final class IncomingModel {
         case .failed: outcome = .failed
         }
     }
-
-    func exportedToFiles() { outcome = .savedToFiles }
 }

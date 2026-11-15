@@ -47,34 +47,112 @@ struct MacActionsRow: View {
     }
 }
 
+/// Start Timer (Pairing+Settings group): presets and a stepper in one short sheet, one button that says what it starts.
 struct CustomTimerSheet: View {
     let model: HomeModel
     let accent: Color
     @State private var minutes = 15
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    static let presets = [5, 10, 15, 25, 45, 60]
+    static let range = 1...180
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: Theme.Space.s18) {
-                Picker("Minutes", selection: $minutes) {
-                    ForEach(1...180, id: \.self) { Text("\($0) min").tag($0) }
+        VStack(spacing: Theme.Space.s26) {
+            HStack(alignment: .top, spacing: Theme.Space.s12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Start Timer").font(Theme.Font.section).foregroundStyle(Color.haloInk).accessibilityAddTraits(.isHeader)
+                    Text("Runs on \(model.macName)").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
                 }
-                .pickerStyle(.wheel)
-                Button {
-                    dismiss()
-                    Task { await model.startTimer(minutes: minutes) }
-                } label: {
-                    Text("Start Timer").font(Theme.Font.title).foregroundStyle(Color.haloOnAccent)
-                        .frame(maxWidth: .infinity, minHeight: Theme.Space.tap)
-                }
-                .buttonStyle(.glassProminent)
-                .tint(accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                HaloCloseButton { dismiss() }
             }
-            .padding(Theme.Space.screen)
-            .navigationTitle("Custom Timer")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
+
+            HStack {
+                stepButton("minus", label: "Fewer Minutes", by: -1)
+                Spacer(minLength: Theme.Space.s8)
+                VStack(spacing: 0) {
+                    Text("\(minutes)")
+                        .modifier(HaloBigNumber())
+                        .foregroundStyle(Color.haloInk)
+                        .contentTransition(.numericText(value: Double(minutes)))
+                    Text("Minutes").font(Theme.Font.label).foregroundStyle(Color.haloInkMuted)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Minutes")
+                .accessibilityValue("\(minutes)")
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: step(1)
+                    case .decrement: step(-1)
+                    @unknown default: break
+                    }
+                }
+                Spacer(minLength: Theme.Space.s8)
+                stepButton("plus", label: "More Minutes", by: 1)
+            }
+            .padding(.horizontal, Theme.Space.s4)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Space.s8),
+                                     count: typeSize.isAccessibilitySize ? 3 : Self.presets.count),
+                      spacing: Theme.Space.s8) {
+                ForEach(Self.presets, id: \.self) { preset in chip(preset) }
+            }
+
+            Button {
+                dismiss()
+                Task { await model.startTimer(minutes: minutes) }
+            } label: {
+                Label("Start \(minutes) Minute Timer", systemImage: "timer")
+            }
+            .buttonStyle(HaloPrimaryButtonStyle(fill: accent))
         }
-        .presentationDetents([.medium, .large])
+        .padding(.horizontal, Theme.Space.s18)
+        .padding(.top, Theme.Space.s18)
+        .padding(.bottom, Theme.Space.s18)
+        .animation(Theme.Motion.allowed(Theme.Motion.quick), value: minutes)
+        .sensoryFeedback(.selection, trigger: minutes)
+        .haloFittedSheet()
+    }
+
+    private func step(_ delta: Int) {
+        minutes = min(max(minutes + delta, Self.range.lowerBound), Self.range.upperBound)
+    }
+
+    private func stepButton(_ symbol: String, label: String, by delta: Int) -> some View {
+        Button { step(delta) } label: {
+            Image(systemName: symbol)
+                .font(Theme.Font.glyph)
+                .foregroundStyle(Color.haloInk)
+                .frame(width: 56, height: 56)
+                .haloRaised(radius: 28)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.enabled)
+        .disabled(delta < 0 ? minutes <= Self.range.lowerBound : minutes >= Self.range.upperBound)
+        .accessibilityLabel(label)
+    }
+
+    private func chip(_ preset: Int) -> some View {
+        let isOn = preset == minutes
+        return Button { minutes = preset } label: {
+            VStack(spacing: 0) {
+                Text("\(preset)").font(Theme.Font.title)
+                Text("min").font(Theme.Font.small).opacity(isOn ? 0.8 : 1)
+                    .foregroundStyle(isOn ? Color.haloOnAccent : Color.haloInkMuted)
+            }
+            .foregroundStyle(isOn ? Color.haloOnAccent : Color.haloInk)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(isOn ? accent : Color.haloFillInset, in: .rect(cornerRadius: Theme.Radius.card, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(preset) Minutes")
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 }

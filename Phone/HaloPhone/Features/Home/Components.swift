@@ -13,6 +13,7 @@ struct SectionTitle: View {
 }
 
 /// Icon over title at normal sizes; icon beside title, full width, at accessibility sizes.
+/// Home no longer shows tiles (ActionsCard replaced them); only the old rows in ActionRows.swift still use this.
 struct ActionTile: View {
     let title: String
     let symbol: String
@@ -66,12 +67,16 @@ struct TileGroup<Content: View>: View {
     }
 }
 
-/// A slider that shows the finger's value while dragging and the Mac's value otherwise,
-/// so a report arriving mid-drag never yanks the thumb.
-struct LinkedSlider<Footer: View>: View {
+/// A thin line slider drawn in Halo's style. It shows the finger's value while dragging and the Mac's value
+/// otherwise, so a report arriving mid-drag never yanks it. Adjustable with VoiceOver swipes.
+struct HomeSlider<Footer: View>: View {
     let value: Double
     let range: ClosedRange<Double>
     let label: String
+    let valueText: (Double) -> String
+    var fill: Color
+    var lineHeight: CGFloat = Theme.Home.bar
+    var showsKnob = false
     var sendWhileDragging = false
     let commit: (Double) async -> Void
     @ViewBuilder var footer: (Double) -> Footer
@@ -79,21 +84,77 @@ struct LinkedSlider<Footer: View>: View {
     @State private var drag: Double?
 
     var body: some View {
-        VStack(spacing: Theme.Space.s4) {
-            Slider(value: Binding(get: { drag ?? value }, set: { new in
-                drag = new
-                if sendWhileDragging { Task { await commit(new) } }
-            }), in: range) {
-                Text(label)
-            } onEditingChanged: { editing in
-                guard !editing, let final = drag else { return }
-                Task {
-                    await commit(final)
-                    drag = nil
+        let shown = drag ?? value
+        let span = range.upperBound - range.lowerBound
+        let fraction = span > 0 ? min(max((shown - range.lowerBound) / span, 0), 1) : 0
+        VStack(spacing: Theme.Space.s6) {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.haloRingTrack).frame(height: lineHeight)
+                    Capsule().fill(fill).frame(width: width * fraction, height: lineHeight)
+                    if showsKnob {
+                        Circle().fill(fill)
+                            .frame(width: Theme.Home.knob, height: Theme.Home.knob)
+                            .offset(x: width * fraction - Theme.Home.knob / 2)
+                    }
+                }
+                .frame(maxHeight: .infinity)
+                .contentShape(.rect)
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        let new = range.lowerBound + span * min(max(gesture.location.x / max(width, 1), 0), 1)
+                        drag = new
+                        if sendWhileDragging { Task { await commit(new) } }
+                    }
+                    .onEnded { _ in
+                        guard let final = drag else { return }
+                        Task {
+                            await commit(final)
+                            drag = nil
+                        }
+                    })
+            }
+            .frame(height: Theme.Home.sliderTouch)
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityValue(valueText(shown))
+            .accessibilityAdjustableAction { direction in
+                let step = span / 10
+                let new: Double
+                switch direction {
+                case .increment: new = min(shown + step, range.upperBound)
+                case .decrement: new = max(shown - step, range.lowerBound)
+                @unknown default: return
+                }
+                Task { await commit(new) }
+            }
+            footer(shown)
+        }
+    }
+}
+
+/// A thin progress line in the accent.
+struct HomeBar: View {
+    let fraction: Double
+    let fill: Color
+
+    var body: some View {
+        Capsule().fill(Color.haloRingTrack)
+            .frame(height: Theme.Home.bar)
+            .overlay(alignment: .leading) {
+                GeometryReader { geometry in
+                    Capsule().fill(fill).frame(width: geometry.size.width * min(max(fraction, 0), 1))
                 }
             }
-            footer(drag ?? value)
-        }
+            .accessibilityHidden(true)
+    }
+}
+
+/// The divider between rows inside a card.
+struct HomeHairline: View {
+    var body: some View {
+        Rectangle().fill(Color.haloHairline).frame(height: Theme.Home.hairline).accessibilityHidden(true)
     }
 }
 

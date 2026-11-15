@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct HaloPhoneApp: App {
     @State private var model: HomeModel
+    @State private var launch = LaunchTransition()
 
     init() {
         let model = HomeModel(link: Self.makeLink(), settings: AppSettings())
@@ -15,12 +16,15 @@ struct HaloPhoneApp: App {
         }
         #endif
         _model = State(initialValue: model)
-        model.link.start()
+        // First run (Pairing+Settings group): the setup screen starts looking for the Mac itself, on its Allow Local Network step.
+        if !FirstRunModel.isNeeded(link: model.link) { model.link.start() }
     }
 
     var body: some Scene {
         WindowGroup {
-            HomeView(model: model)
+            FirstRunGate(model: model)   // first run (Pairing+Settings group): the setup screen once, then HomeView
+                .overlay { if launch.phase != .done { LaunchOverlay(launch: launch) } }
+                .environment(\.launchTransition, launch)
         }
     }
 

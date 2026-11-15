@@ -1,148 +1,216 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
-/// An item arriving from the Mac: progress first, then Save To Photos / Save To Files / Share.
+/// An item arriving from the Mac, as a short card: what it is, where it already is (Files > Halo),
+/// one accent action, then Share and Done. The buttons sit in place while it arrives, so nothing jumps.
 struct IncomingSheet: View {
     @State var model: IncomingModel
     let macName: String
     let accent: Color
 
-    @State private var isExporting = false
+    @State private var thumbnail: UIImage?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        NavigationStack {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: Theme.Space.s18) {
-                    preview
-                    VStack(spacing: Theme.Space.s4) {
-                        Text(model.transfer?.name ?? "Item Removed").font(Theme.Font.section).foregroundStyle(Color.haloInk)
-                        Text("From \(macName)").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
-                    }
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    content
-                }
-                .padding(Theme.Space.screen)
-                .frame(maxWidth: .infinity)
-                .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.phase)
-            }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
+        VStack(alignment: .leading, spacing: Theme.Space.s18) {
+            header
+            middle
+            buttons
         }
-        .tint(accent)
-        .presentationDetents([.medium, .large])
+        .padding(.horizontal, Theme.Space.screen)
+        .padding(.top, Theme.Space.s26)
+        .padding(.bottom, Theme.Space.s18)
+        .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.phase)
+        .haloFittedSheet()
         .task(id: model.phase == .ready) { await model.arrived() }
-        .fileExporter(isPresented: $isExporting, document: model.fileURL.map(ExportFile.init),
-                      contentType: model.fileURL.flatMap { UTType(filenameExtension: $0.pathExtension) } ?? .data,
-                      defaultFilename: model.fileURL?.lastPathComponent) { result in
-            if case .success = result { model.exportedToFiles() }
+        .task(id: model.fileURL) {
+            guard model.transfer?.kind == .photo, let path = model.fileURL?.path else { return }
+            thumbnail = await UIImage(contentsOfFile: path)?.byPreparingThumbnail(ofSize: CGSize(width: 216, height: 216))
         }
     }
 
-    @ViewBuilder
-    private var preview: some View {
-        let shape = RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
-        if model.transfer?.kind == .photo, let image = model.fileURL.flatMap({ UIImage(contentsOfFile: $0.path) }) {
-            Image(uiImage: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(shape).accessibilityHidden(true)
-        } else {
-            shape.fill(Color.haloFillInset).frame(width: 96, height: 96)
-                .overlay { Image(systemName: model.transfer?.kind.symbol ?? "doc").font(Theme.Font.glyphLarge).foregroundStyle(Color.haloInkMuted) }
-                .accessibilityHidden(true)
-        }
-    }
+    // MARK: Header
 
-    @ViewBuilder
-    private var content: some View {
-        switch model.phase {
-        case .receiving(let fraction):
-            VStack(spacing: Theme.Space.s8) {
-                ProgressView(value: fraction)
-                Text("Receiving \(fraction.formatted(.percent.precision(.fractionLength(0))))")
-                    .font(Theme.Font.digits).foregroundStyle(Color.haloInkMuted)
+    private var header: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.s12))
+                                                  : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
+            thumb
+            VStack(alignment: .leading, spacing: 1) {
+                Text(model.transfer?.name ?? "Item Removed")
+                    .font(typeSize.isAccessibilitySize ? Theme.Font.hero : Theme.Font.title)
+                    .foregroundStyle(Color.haloInk)
+                Text(sizeLine).font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+                Text("From \(macName)").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
             }
-        case .ready:
-            VStack(spacing: Theme.Space.s8) {
-                if model.canSaveToPhotos {
-                    primary("Save To Photos", "photo.badge.plus") { Task { await model.saveToPhotos() } }
-                    secondary("Save To Files", "folder") { isExporting = true }
-                } else {
-                    primary("Save To Files", "folder") { isExporting = true }
-                }
-                share
-            }
-        case .savingToPhotos:
-            HStack(spacing: Theme.Space.s8) {
-                ProgressView()
-                Text("Saving To Photos").font(Theme.Font.title).foregroundStyle(Color.haloInk)
-            }
-        case .savedToPhotos:
-            result("checkmark.circle.fill", .haloGood, "Saved To Photos", nil)
-            VStack(spacing: Theme.Space.s8) { share; done }
-        case .savedToFiles:
-            result("checkmark.circle.fill", .haloGood, "Saved To Files", "It is in the Halo folder in the Files app.")
-            VStack(spacing: Theme.Space.s8) { share; done }
-        case .photosDenied:
-            result("exclamationmark.triangle.fill", .haloWarn, "Halo Cannot Add To Photos",
-                   "Allow Halo to add photos in Settings. It never sees the photos already there.")
-            VStack(spacing: Theme.Space.s8) {
-                primary("Open Settings", "gearshape") { SystemSettings.open() }
-                secondary("Save To Files", "folder") { isExporting = true }
-            }
-        case .failed:
-            result("xmark.circle.fill", .haloBad, "Did Not Arrive", "The connection dropped before it finished. Send it again from your Mac.")
-            done
+            .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func result(_ symbol: String, _ color: Color, _ title: String, _ detail: String?) -> some View {
-        VStack(spacing: Theme.Space.s8) {
-            Image(systemName: symbol).font(Theme.Font.glyphLarge).foregroundStyle(color)
-            Text(title).font(Theme.Font.title).foregroundStyle(Color.haloInk)
-            if let detail { Text(detail).font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted) }
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
-    private func primary(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol).font(Theme.Font.title).foregroundStyle(Color.haloOnAccent)
-                .frame(maxWidth: .infinity, minHeight: Theme.Space.tap)
+    /// "PNG · 2.4 MB", or "1.6 MB of 2.4 MB" while it arrives.
+    private var sizeLine: String {
+        let name = model.transfer?.name ?? ""
+        let type = (name as NSString).pathExtension.uppercased()
+        guard let total = model.transfer?.byteCount else { return type }
+        if case .receiving(let fraction) = model.phase {
+            return "\(Int64(Double(total) * fraction).formatted(.byteCount(style: .file))) of \(total.formatted(.byteCount(style: .file)))"
         }
-        .buttonStyle(.glassProminent)
+        let size = total.formatted(.byteCount(style: .file))
+        return type.isEmpty ? size : "\(type) \u{00B7} \(size)"
     }
 
-    private func secondary(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { secondaryLabel(title, symbol) }.buttonStyle(.glass)
+    private var thumb: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
+        return ZStack {
+            if let thumbnail {
+                Image(uiImage: thumbnail).resizable().scaledToFill()
+            } else {
+                Color.haloFillInset
+                Image(systemName: model.transfer?.kind.symbol ?? "doc").font(Theme.Font.glyphLarge).foregroundStyle(Color.haloInkMuted)
+            }
+        }
+        .frame(width: 72, height: 72)
+        .clipShape(shape)
+        .padding(4)
+        .overlay {
+            if case .receiving(let fraction) = model.phase {
+                let ring = RoundedRectangle(cornerRadius: Theme.Radius.card + 4, style: .continuous)
+                ring.stroke(Color.haloRingTrack, lineWidth: 3)
+                ring.trim(from: 0, to: fraction)
+                    .stroke(accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .animation(Theme.Motion.allowed(Theme.Motion.value), value: fraction)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityHidden(true)
     }
 
-    private func secondaryLabel(_ title: String, _ symbol: String) -> some View {
-        Label(title, systemImage: symbol).font(Theme.Font.title).foregroundStyle(Color.haloInk)
-            .frame(maxWidth: .infinity, minHeight: Theme.Space.tap)
-    }
+    // MARK: Middle row: receiving, where it is, or what went wrong
 
     @ViewBuilder
-    private var share: some View {
-        if let url = model.fileURL {
-            ShareLink(item: url) { secondaryLabel("Share", "square.and.arrow.up") }.buttonStyle(.glass)
+    private var middle: some View {
+        switch model.phase {
+        case .receiving(let fraction):
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s12) {
+                HaloPulseDot(color: accent)
+                VStack(alignment: .leading, spacing: Theme.Space.s4) {
+                    Text("Receiving \(fraction.formatted(.percent.precision(.fractionLength(0))))")
+                        .font(Theme.Font.title).foregroundStyle(Color.haloInk)
+                    Text("It lands in Files \u{203A} Halo. You can keep using your phone.")
+                        .font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        case .ready, .savingToPhotos, .savedToPhotos, .savedToFiles:
+            alreadyInFiles
+        case .photosDenied:
+            notice("exclamationmark.triangle.fill", .haloWarn, "Halo Cannot Add To Photos",
+                   "Allow Halo to add photos in Settings. It never sees the photos already there.")
+        case .failed:
+            notice("xmark.circle.fill", .haloBad, "Did Not Arrive", "The connection dropped before it finished. Send it again from your Mac.")
         }
     }
 
-    private var done: some View {
-        secondary("Done", "checkmark") { dismiss() }
+    private var alreadyInFiles: some View {
+        Button(action: openFiles) {
+            HStack(spacing: Theme.Space.s12) {
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: "folder")
+                        .font(Theme.Font.glyph)
+                        .foregroundStyle(Color.haloInk)
+                        .frame(width: 36, height: 36)
+                        .background(Color.haloFillInset, in: .rect(cornerRadius: Theme.Radius.row, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Already In Files").font(Theme.Font.title).foregroundStyle(Color.haloInk)
+                    Text("Files \u{203A} Halo \u{203A} Received").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                if !typeSize.isAccessibilitySize {
+                    HStack(spacing: 2) {
+                        Text("Open")
+                        Image(systemName: "chevron.right").font(Theme.Font.meta)
+                    }
+                    .font(Theme.Font.label)
+                    .foregroundStyle(Color.haloInk)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, Theme.Space.s12)
+            .haloRaised()
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the Halo folder in the Files app.")
     }
-}
 
-/// Lets the system "Save To Files" picker copy a received file somewhere the person chooses.
-nonisolated struct ExportFile: FileDocument {
-    static let readableContentTypes = [UTType.data]
-    let url: URL
+    private func notice(_ symbol: String, _ color: Color, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s12) {
+            Image(systemName: symbol).font(Theme.Font.glyph).foregroundStyle(color)
+            VStack(alignment: .leading, spacing: Theme.Space.s4) {
+                Text(title).font(Theme.Font.title).foregroundStyle(Color.haloInk)
+                Text(detail).font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
 
-    init(url: URL) { self.url = url }
-    init(configuration: ReadConfiguration) throws { throw CocoaError(.featureUnsupported) }
+    // MARK: Buttons
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        try FileWrapper(url: url)
+    @ViewBuilder
+    private var buttons: some View {
+        let isReceiving: Bool = if case .receiving = model.phase { true } else { false }
+        VStack(spacing: Theme.Space.s10) {
+            primary.disabled(isReceiving)
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Theme.Space.s10))
+                                                      : AnyLayout(HStackLayout(spacing: Theme.Space.s10))
+            layout {
+                if model.phase != .failed {
+                    if let url = model.fileURL {
+                        ShareLink(item: url) { shareLabel }.buttonStyle(HaloQuietButtonStyle())
+                    } else {
+                        Button {} label: { shareLabel }.buttonStyle(HaloQuietButtonStyle()).disabled(true)
+                    }
+                }
+                Button("Done") { dismiss() }.buttonStyle(HaloQuietButtonStyle()).disabled(isReceiving)
+            }
+        }
+    }
+
+    private var shareLabel: some View { Label("Share", systemImage: "square.and.arrow.up") }
+
+    @ViewBuilder
+    private var primary: some View {
+        let style = HaloPrimaryButtonStyle(fill: accent)
+        switch model.phase {
+        case .failed:
+            EmptyView()
+        case .photosDenied:
+            Button { SystemSettings.open() } label: { Label("Open Settings", systemImage: "gearshape") }.buttonStyle(style)
+        case .savingToPhotos:
+            Button {} label: { Label("Saving To Photos", systemImage: "photo.badge.plus") }.buttonStyle(style).disabled(true)
+        case .savedToPhotos:
+            Button {} label: { Label("Saved To Photos", systemImage: "checkmark") }.buttonStyle(style).allowsHitTesting(false)
+        case .receiving, .ready, .savedToFiles:
+            if model.canSaveToPhotos {
+                Button { Task { await model.saveToPhotos() } } label: { Label("Save To Photos", systemImage: "photo.badge.plus") }
+                    .buttonStyle(style)
+            } else {
+                Button(action: openFiles) { Label("Open In Files", systemImage: "folder") }.buttonStyle(style)
+            }
+        }
+    }
+
+    /// Files opens straight at Halo's Received folder.
+    private func openFiles() {
+        let path = ReceivedFiles.directory.path(percentEncoded: true)
+        if let url = URL(string: "shareddocuments://" + path) { openURL(url) }
     }
 }

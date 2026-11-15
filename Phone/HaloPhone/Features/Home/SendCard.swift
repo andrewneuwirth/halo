@@ -2,12 +2,10 @@ import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 
-/// The big glass Send area: tap for Photos / Files / Paste, or drop onto it.
+/// The one accent action on Home: a full-width Send To Mac pill (Photos / Files / Paste, or drop onto it).
 struct SendCard: View {
     let model: HomeModel
     let accent: Color
-    /// nil when there is no artwork: plain glass, like the other cards.
-    let tint: Color?
 
     enum Picker: Equatable { case none, photos, files }
     @State private var picker: Picker = .none
@@ -15,36 +13,46 @@ struct SendCard: View {
     @State private var isDropTarget = false
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Theme.Space.s8) {
             Menu {
                 Button("Photos", systemImage: "photo.on.rectangle") { picker = .photos }
                 Button("Files", systemImage: "folder") { picker = .files }
                 Button("Paste", systemImage: "doc.on.clipboard") { Task { await model.send(Self.pasteboardItems()) } }
             } label: {
-                VStack(spacing: Theme.Space.s8) {
-                    Image(systemName: "arrow.up.circle.fill").font(Theme.Font.hero).foregroundStyle(accent)
-                    Text(isDropTarget ? "Drop To Send" : "Send To Mac").font(Theme.Font.section).foregroundStyle(Color.haloInk)
-                    Text("Photos, files, links or text").font(Theme.Font.meta).foregroundStyle(Color.haloInkMuted)
+                HStack(spacing: Theme.Space.s12) {
+                    Text(isDropTarget ? "Drop To Send" : "Send To Mac")
+                        .font(Theme.Font.title)
+                        .foregroundStyle(Color.haloOnAccent)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "arrow.up")
+                        .font(Theme.Font.glyph)
+                        .foregroundStyle(accent)
+                        .frame(width: Theme.Space.tap, height: Theme.Space.tap)
+                        .background(Color.haloOnAccent, in: .circle)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
+                .padding(.leading, Theme.Home.primaryLeading)
+                .padding(.trailing, Theme.Space.s6)
+                .padding(.vertical, Theme.Space.s6)
+                .frame(minHeight: Theme.Home.primary)
+                .background(accent, in: .capsule)
+                .contentShape(.capsule)
+                .scaleEffect(isDropTarget ? 1.02 : 1)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isDropTarget ? "Drop To Send" : "Send To Mac")
+            .accessibilityHint("Choose photos or files, or paste")
+
+            Text("Photos, files, links or text. Drop works too.")
+                .font(Theme.Font.meta)
+                .foregroundStyle(Color.haloInkMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, Theme.Space.s18)
-                .padding(.vertical, Theme.Space.s26)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Choose photos or files, or paste")
-
-            if !model.sending.isEmpty {
-                VStack(spacing: Theme.Space.s12) {
-                    ForEach(model.sending) { SendingRow(transfer: $0, accent: accent) }
-                }
-                .padding([.horizontal, .bottom], Theme.Space.s18)
-            }
+                .accessibilityHidden(true)
         }
-        .glassCard(tint: (tint ?? (isDropTarget ? accent : nil))?.opacity(isDropTarget ? 0.35 : 0.14), interactive: true)
-        .animation(Theme.Motion.allowed(Theme.Motion.panel), value: model.sending.map(\.id))
+        .animation(Theme.Motion.allowed(Theme.Motion.quick), value: isDropTarget)
         .onDrop(of: [.item, .url, .text], isTargeted: $isDropTarget) { providers in
             Task {
                 var items: [SendItem] = []
@@ -108,18 +116,56 @@ struct SendCard: View {
     }
 }
 
+/// What is going to the Mac right now, under the Send pill.
+struct SendingCard: View {
+    let transfers: [Transfer]
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s8) {
+                Text("Sending").font(Theme.Font.label).foregroundStyle(Color.haloInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(transfers.count == 1 ? "1 Item" : "\(transfers.count) Items")
+                    .font(Theme.Font.digits).foregroundStyle(Color.haloInkMuted).fixedSize()
+            }
+            .padding(.top, Theme.Space.s10)
+            .padding(.bottom, Theme.Home.tight)
+            .accessibilityElement(children: .combine)
+            ForEach(Array(transfers.enumerated()), id: \.element.id) { index, transfer in
+                SendingRow(transfer: transfer, accent: accent)
+                    .padding(.vertical, Theme.Space.s10)
+                    .overlay(alignment: .top) { if index > 0 { HomeHairline() } }
+            }
+        }
+        .padding(.horizontal, Theme.Space.s18)
+        .padding(.top, Theme.Space.s6)
+        .padding(.bottom, Theme.Space.s8)
+        .homeCard()
+    }
+}
+
 private struct SendingRow: View {
     let transfer: Transfer
     let accent: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.s6) {
-            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s8) {
-                Text(transfer.name).font(Theme.Font.label).foregroundStyle(Color.haloInk).lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(transfer.progressText).font(Theme.Font.digits).foregroundStyle(Color.haloInkMuted).fixedSize()
+        HStack(spacing: Theme.Space.s12) {
+            Image(systemName: transfer.kind.symbol)
+                .font(Theme.Font.meta)
+                .foregroundStyle(Color.haloInk)
+                .frame(width: Theme.Home.chipSmall, height: Theme.Home.chipSmall)
+                .background(Color.haloFillInset, in: .circle)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            VStack(alignment: .leading, spacing: Theme.Space.s6) {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s8) {
+                    Text(transfer.name).font(Theme.Font.label).foregroundStyle(Color.haloInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(transfer.progressText).font(Theme.Font.digits).foregroundStyle(Color.haloInkMuted).fixedSize()
+                }
+                HomeBar(fraction: transfer.fraction, fill: accent)
             }
-            ProgressView(value: transfer.fraction).tint(accent)
         }
         .accessibilityElement(children: .combine)
     }
