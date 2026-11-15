@@ -266,7 +266,7 @@ private enum WeatherAPI {
 
     static func reading(at spot: Spot) async -> WeatherReading? {
         let place = ["latitude": String(spot.lat), "longitude": String(spot.lon)]
-        // Air quality rides along; a failure there only leaves it out. Typed apart: Xcode 26.0's compiler crashed on it inline.
+        // Air quality rides along; a failure there only leaves it out.
         let airQuery: [String: String] = place.merging(["current": "us_aqi"]) { $1 }
         async let air: Data? = get("air-quality-api.open-meteo.com", "/v1/air-quality", airQuery)
         let forecastQuery: [String: String] = place.merging([
@@ -275,9 +275,10 @@ private enum WeatherAPI {
             "forecast_days": "2", "timezone": "auto", "timeformat": "unixtime",
             "temperature_unit": Locale.current.measurementSystem == .us ? "fahrenheit" : "celsius",
         ]) { $1 }
-        var reading = await get("api.open-meteo.com", "/v1/forecast", forecastQuery)
-            .flatMap { reading(from: $0, place: spot.name, fetched: .now) }
-        reading?.aqi = await air.flatMap(aqi(from:))
+        // Self.: the local `reading` shadows the static func, which crashed Xcode 26.6's compiler.
+        let forecast: Data? = await get("api.open-meteo.com", "/v1/forecast", forecastQuery)
+        var reading: WeatherReading? = forecast.flatMap { Self.reading(from: $0, place: spot.name, fetched: .now) }
+        reading?.aqi = await air.flatMap(Self.aqi(from:))
         return reading
     }
 
