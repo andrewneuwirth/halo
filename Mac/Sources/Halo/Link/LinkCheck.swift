@@ -14,7 +14,7 @@ enum LinkCheck {
         let outgoing = folder.appendingPathComponent("mac-to-phone.txt")
         try? Data("Sent by Halo --link-check.\n".utf8).write(to: outgoing)
 
-        let board = NSPasteboard(name: NSPasteboard.Name("com.example.halo.link-check"))
+        let board = NSPasteboard(name: NSPasteboard.Name("app.newitools.halo.link-check"))
         LinkModule.write(.text("Mac clipboard from the link check"), to: board)
         let link = LinkModule(.init(device: LinkDevice(id: "halo-link-check", name: "Halo Link Check"),
                                     store: InMemoryPairingStore(), inbox: inbox, pasteboard: board))

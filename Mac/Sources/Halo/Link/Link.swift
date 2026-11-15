@@ -23,7 +23,7 @@ final class LinkModule: HaloModule, PhoneLink, HaloLinkHostDelegate {
             let id = defaults.string(forKey: "linkDeviceID") ?? UUID().uuidString
             defaults.set(id, forKey: "linkDeviceID")
             return Setup(device: LinkDevice(id: id, name: Host.current().localizedName ?? "Mac"),
-                         store: KeychainPairingStore(service: "com.example.halo.link"),
+                         store: KeychainPairingStore(service: Migration.keychainService("link")),
                          inbox: FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0],
                          pasteboard: .general)
         }

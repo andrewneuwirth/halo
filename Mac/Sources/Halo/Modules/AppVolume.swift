@@ -213,7 +213,7 @@ final class AppTap: @unchecked Sendable {
 
         let settings: [String: Any] = [
             kAudioAggregateDeviceNameKey: "Halo App Volume",
-            kAudioAggregateDeviceUIDKey: "com.example.halo.volume." + UUID().uuidString,
+            kAudioAggregateDeviceUIDKey: "app.newitools.halo.volume." + UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceClockDeviceKey: outputUID,
             kAudioAggregateDeviceIsPrivateKey: true,
@@ -228,7 +228,7 @@ final class AppTap: @unchecked Sendable {
         // The aggregate's input streams are the output device's own (a headset mic) first, then the tap's.
         let skip = AudioDevices.streamCount(output, scope: kAudioObjectPropertyScopeInput)
         let target = self.target, applied = self.applied
-        let queue = DispatchQueue(label: "com.example.halo.volume", qos: .userInteractive)
+        let queue = DispatchQueue(label: "app.newitools.halo.volume", qos: .userInteractive)
         let status = AudioDeviceCreateIOProcIDWithBlock(&proc, aggregate, queue) { _, input, _, output, _ in
             AppTap.render(input, output, skip: skip, target: target, applied: applied)
         }

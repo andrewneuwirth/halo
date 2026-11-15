@@ -3,8 +3,8 @@ import Foundation
 enum HaloPaths {
     /// ~/Library/Application Support/Halo, created on first use.
     static let support: URL = made(.applicationSupportDirectory, "Halo")
-    /// ~/Library/Caches/com.example.halo, created on first use.
-    static let caches: URL = made(.cachesDirectory, "com.example.halo")
+    /// ~/Library/Caches/<bundle id>, created on first use.
+    static let caches: URL = made(.cachesDirectory, Bundle.main.bundleIdentifier ?? "app.newitools.Halo")
 
     private static func made(_ directory: FileManager.SearchPathDirectory, _ name: String) -> URL {
         let url = FileManager.default.urls(for: directory, in: .userDomainMask)[0].appendingPathComponent(name)

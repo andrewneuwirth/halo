@@ -2,6 +2,11 @@
 
 Halo, a notch app for macOS, built on the newi tools design system (MacToolsKit's tokens in the Kit repo). `docs/SPEC.md` is the source of truth for geometry, the state machine, the module contract and who owns which file: read it before changing anything. Keep this small and solid.
 
+## Identity
+
+- Bundle id `app.newitools.Halo` (build.sh writes it; override in the gitignored `config.local.env`, see `config.example.env`). Queue labels, the aggregate device and pasteboards use `app.newitools.halo.*`; distributed notifications `app.newitools.tars.toggle` (Tars wheel tap, in) and `app.newitools.tars.duck` (TarsCore's `ListenDuck`, in and out); LaunchAgent `app.newitools.halo.keepawake-backstop`.
+- `PREVIOUS_BUNDLE_ID` in `config.local.env` → Info.plist `HaloPreviousBundleID` → `Migration.swift`: its UserDefaults domain is copied once into the new one (never overwriting, `migratedFrom` marks it), Keychain services stay `<previous id>.link` / `.oasis` (otherwise `app.newitools.halo.link` / `.oasis`), and the old-label backstop agent is unloaded and removed after the new one loads. Application Support/Halo and the logs keep their names.
+
 ## Stack
 
 - Swift 6.2 tools, Swift 5 language mode, SwiftPM, macOS 26. One AppKit panel hosting SwiftUI. Depends on `../../Kit` (MacToolsKit: tokens, login item), `../Link` (the iPhone link) and `../TarsCore` (Tars).
@@ -27,7 +32,7 @@ Halo, a notch app for macOS, built on the newi tools design system (MacToolsKit'
 - `Modules/ClosedLid.swift`: Keep Awake's Closed Lid option: `sudo -n /usr/bin/pmset -a disablesleep 1|0` (only those two commands, through a NOPASSWD sudoers rule; never a password prompt, never a sudoers write), the journal, the watchdog, the backstop script and launch agent, the battery guard. See "Closed Lid" below.
 - `Link/Link.swift`: `LinkModule`, the iPhone companion's Mac side (`HaloLinkHost`). No tab (`showsTab = false`: the strip holds six); it shows as a flash pill and opens on itself. `SystemVolume` (CoreAudio output volume). `Link/LinkCheck.swift`: `--link-check`, the same module headless for the end-to-end test.
 - `Vendor/mediaremote-adapter/`: upstream at commit 14eed93 (BSD 3-Clause), built by `build.sh` with cmake into `build/adapter/` and bundled (framework, perl script, licence text), never linked. `Media.swift` runs it as a perl child (`stream`), starts it again if it dies (2 s, then every 60 s while it keeps dying), and sends commands as one-shot processes. The stream is read, and artwork shrunk to 256 px, off the main thread.
-- `Oasis.swift`: `OasisLights`, the Oasis Ambient lamps through the Oasis cloud (private ESP RainMaker; Google sign-in on Oasis's own page, refresh token in Keychain `com.example.halo.oasis`). Plain `Power`/`Brightness`/`CCT` writes; changes answer 207; presets are kelvin values read off the lights.
+- `Oasis.swift`: `OasisLights`, the Oasis Ambient lamps through the Oasis cloud (private ESP RainMaker; Google sign-in on Oasis's own page, refresh token in Keychain `<prefix>.oasis`, see Identity). Plain `Power`/`Brightness`/`CCT` writes; changes answer 207; presets are kelvin values read off the lights.
 - `Modules/Lights.swift`: the Lights tab (Oasis power, brightness, presets; the keyboard backlight row) and `OasisLights.voice`, Tars's lights skill (`TarsSession.hostSkill`).
 - `Modules/Tars.swift`: `TarsModule` (no tab): Tars, the voice assistant, from `../TarsCore` (`TarsSession`). See "Tars" below.
 - `Modules/Updates.swift`: `UpdatesModule` (no tab): app and tool updates in their own window (`openWindow`, from the right-click menu's `Updates`), not the notch. Daily check (hourly wake, checks when a day old), a system notification on new ones, optional `Install Updates Automatically` (skips open apps; App Store items only open their page). `Modules/UpdateEngine.swift`: finding (Homebrew formulae/casks, npm globals, Sparkle feeds, Apple's lookup for App Store apps; apps a cask owns go through Homebrew only, and a cask whose app already updated itself is dropped), installing, and for Sparkle the checks: EdDSA signature against the app's `SUPublicEDKey`, same Team ID, `codesign --verify` + `spctl` (notarized), macOS minimum + CPU, newer; the old app is moved to `~/Library/Application Support/Halo/Updates/Backups/<bundle id>/` and put back if the in-place check fails. `Version`: Sparkle-style comparison. Not covered: Electron/Squirrel updaters, feeds set only at run time, `.pkg` downloads, apps outside `/Applications` and `~/Applications`.
@@ -81,24 +86,24 @@ open -a /Applications/Halo.app --args --open notes   # launch open on a page (an
 - Now Playing is pushed on every change of `Media` (track, play state, seek, artwork), never on a clock, with the 256 px artwork as JPEG and the output volume. Volume changed with the keys is only sent with the next change.
 - Requests: media commands go through `Media.send` (declined when nothing plays); volume through CoreAudio; lock through login.framework's `SACLockScreenImmediate` (dlsym, the menu bar's Lock Screen); timer through `TimerStarter` (the notch timer; the phone's label is dropped); Focus is declined, because Halo only reads Focus and macOS has no public call to switch it.
 - Tray tiles get an iPhone arrow on hover while a phone is connected: Send to iPhone. Folders are not offered.
-- Grants: Local Network (one macOS prompt the first time Halo listens), Downloads (one prompt the first time a file arrives). Keychain: `com.example.halo.link`, one key per phone id.
+- Grants: Local Network (one macOS prompt the first time Halo listens), Downloads (one prompt the first time a file arrives). Keychain: `<prefix>.link` (see Identity), one key per phone id.
 
 ## Where data lives
 
 - UserDefaults `hudKeys` (Bool, default true): the volume/brightness HUD. `monitorBrightness`: `[vendor-model-serial: 0...1]`, each external monitor's last written level (used when a DDC read fails). `lockScreenWidgets` (default true). `lastColour`: the last picked hex.
 - `~/Library/Logs/Halo/`: `LockScreen.log` (each lock/unlock, panel visibility timing, leftovers check), `HUD.log` (tap installed/failed, grant changes, brightness keys seen and on which display, DDC reads, unanswered monitors, failed writes). `lyricsUnderNotch` (default true). `awakeUntil` (epoch; 0 = indefinitely; absent = off), `awakeDisplay`.
-- UserDefaults `awakeClosedLid` (Bool): the Closed Lid option. `~/Library/Application Support/Halo/keepawake.json` (`{pid, until}`, present only while Halo holds disablesleep 1), `keepawake-backstop.sh`; `~/Library/LaunchAgents/com.example.halo.keepawake-backstop.plist`; log `~/Library/Logs/Halo/KeepAwake.log`.
+- UserDefaults `awakeClosedLid` (Bool): the Closed Lid option. `~/Library/Application Support/Halo/keepawake.json` (`{pid, until}`, present only while Halo holds disablesleep 1), `keepawake-backstop.sh`; `~/Library/LaunchAgents/app.newitools.halo.keepawake-backstop.plist` (the agent under the previous id's label is removed once the new one loads); log `~/Library/Logs/Halo/KeepAwake.log`.
 - UserDefaults `updates.lastChecked` (Date), `updates.autoInstall` (Bool, default off). Log `~/Library/Logs/Halo/Updates.log` (failed installs).
 - UserDefaults `agentAlerts` (Bool, default true). `~/Library/Application Support/Halo/agent-inbox/`: notify.sh's hand-off files, removed as read.
-- UserDefaults `linkDeviceID`: this Mac's id on the iPhone link. `lastModule`: the tab last opened. `timerEnd`, `timerTotal`, `timerRemaining`: the timer. `weatherCity`: optional manual city (`defaults write com.example.halo weatherCity "Cupertino"`).
+- UserDefaults `linkDeviceID`: this Mac's id on the iPhone link. `lastModule`: the tab last opened. `timerEnd`, `timerTotal`, `timerRemaining`: the timer. `weatherCity`: optional manual city (`defaults write app.newitools.Halo weatherCity "Cupertino"`).
 - `~/Library/Application Support/Halo/`: `weather.json`, `tray.json`, `notes.json` (newest first, blank notes dropped).
 - Per-app volume levels are memory only: quitting Halo gives every app its own sound back.
-- `~/Library/Caches/com.example.halo/lyrics/`: lyric hits.
+- `~/Library/Caches/<bundle id>/lyrics/`: lyric hits.
 
 ## Tars (`Modules/Tars.swift`)
 
 - Moving from Command Center (`~/Developer/Tars/Command-Center`) in stages; the code is `../TarsCore` (read its `AGENTS.md`). Stage 3: Halo's Tars works but is off by default; Command Center's is still the active one.
-- Switch: `Tars Wake Word` (UserDefaults `tars`, default off). On: a `TarsSession` is made (mic only while the wake word is trained; CoreAudio listeners, no polling) and the wheel-tap notification `com.example.tars.toggle` (posted by `~/.hammerspoon/mouse_layer.lua`) is observed. Off: the session is shut down and dropped. Only one app may have Tars on: Command Center ignores its wake word and the wheel while Halo's `tars` is on, and Halo's wake word pauses while another app (Command Center included) records from the mic.
+- Switch: `Tars Wake Word` (UserDefaults `tars`, default off). On: a `TarsSession` is made (mic only while the wake word is trained; CoreAudio listeners, no polling) and the wheel-tap notification `app.newitools.tars.toggle` (posted by `~/.hammerspoon/mouse_layer.lua`) is observed. Off: the session is shut down and dropped. Only one app may have Tars on: Command Center ignores its wake word and the wheel while Halo's `tars` is on, and Halo's wake word pauses while another app (Command Center included) records from the mic.
 - Data: the wake word is the wake word file is shared with the Tars app, not copied; Tars keeps its notes and memory in its own folder. Log: `~/Library/Logs/Halo/Tars.log`. `Speak Replies` is Halo's own UserDefaults `tars.speakReplies`.
 - Not here yet (Command Center only until stage 4): the dashboard and focus timer, tests, iPad sharing, Claude sessions, remote control, the phone's Tars tab. Pointing, gaze and the face check are gone by design: "this window" is the one under the pointer, else the front one.
 - Never `./build.sh --install` while a Tars timer is running (it dies with the app).
@@ -133,6 +138,5 @@ The risk is a Mac that never sleeps again. Rules:
   - per-app volume reads TCC's audio-capture preflight (`TCCAccessPreflight`/`TCCAccessRequest`) and libsystem's `responsibility_get_pid_responsible_for_pid`, both looked up at run time and failing safe.
 - Nothing ticks while collapsed except what is drawn: per-frame motion is Core Animation (waveform, timer ring), countdown digits are `Text(timerInterval:)`, the lyric caption sleeps until the next line.
 - A module never touches the panel or another module's types; it reaches the rest through `HaloContext`.
-- The bundle id `com.example.halo` never changes.
 - Colours, radii, spacing and motion come from MacToolsKit, never literals. Font sizes and timings live only in `Theme.swift`, notch sizes only in `Geometry.swift`.
 - No em dashes in UI text. Title Case labels.

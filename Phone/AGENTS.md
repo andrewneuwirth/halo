@@ -8,7 +8,7 @@ The iPhone companion to Halo (the Mac notch app in `../Mac`). First version: sen
 
 - iOS 26, SwiftUI, Swift 6 language mode, default MainActor isolation (`SWIFT_DEFAULT_ACTOR_ISOLATION`), Observation (`@Observable`). No third-party code.
 - `project.yml` is the source of truth. The `.xcodeproj`, both `Info.plist` files and both `.entitlements` files are generated: edit `project.yml`, then run xcodegen.
-- Bundle ids: app `com.example.halo.phone`, share extension `com.example.halo.phone.share`, App Group `group.com.example.halo.phone`. These never change.
+- Ids come from `Config/Halo.xcconfig`'s `HALO_ID_PREFIX` (default `app.newitools.halo`): app `$(HALO_ID_PREFIX).phone`, share extension `.phone.share`, tests `.phone.tests`, App Group `group.$(HALO_ID_PREFIX).phone`, pairing Keychain service `$(HALO_ID_PREFIX).link` (Info.plist `HaloAppGroup` / `HaloKeychainService`, read by `SharedInbox` and `LiveLinkService`). Your own prefix and `DEVELOPMENT_TEAM` go in the gitignored `Config/Local.xcconfig` (see `Local.example.xcconfig`). Changing the prefix of an installed build makes a new app: pairing and inbox start empty.
 
 ## Commands
 
@@ -57,7 +57,7 @@ scripts/screens.sh                           # build, install, capture every scr
 ## How the link is wired
 
 - `project.yml`: `packages: HaloLink: path: ../Link`, and `- package: HaloLink` on the app target. Regenerate with xcodegen.
-- Pairing keys: `KeychainPairingStore(service: "com.example.halo.link", accessGroup: "group.com.example.halo.phone")`. An App Group id works as a keychain access group, so no extra entitlement; the share extension can read the keys. Device id: UserDefaults `linkDeviceID`. The paired Mac: `pairedMacName`, `pairedMacID`.
+- Pairing keys: `KeychainPairingStore(service: "$(HALO_ID_PREFIX).link", accessGroup: "group.$(HALO_ID_PREFIX).phone")`. An App Group id works as a keychain access group, so no extra entitlement; the share extension can read the keys. Device id: UserDefaults `linkDeviceID`. The paired Mac: `pairedMacName`, `pairedMacID`.
 - Finding the Mac: `start()` browses; a paired Mac connects by itself. A Mac never paired (or one that forgot this phone) is "knocked": the phone connects so the Mac can show a code, and `state` becomes `.pairing`. If the Mac has pairing closed the header says Pair On Your Mac (`.failed(.pairingClosed)`) and the phone knocks again every 3 s. Nothing after 10 s: `.failed(.macNotFound)` while still browsing. Local Network off: `.failed(.localNetworkDenied)` (HaloLink reports the browser's policy denial).
 - A wrong code throws `LinkError.wrongCode` and the phone knocks again at once, so the Mac shows a fresh code.
 - Coming back to the front (`didBecomeActive`) starts looking again; iOS drops the connection in the background.
@@ -82,7 +82,7 @@ It pairs with the code the Mac side writes to `$DIR/code`, sends a file and text
 
 ## Trying it on a real iPhone
 
-1. Signing: in Xcode, set your team on the HaloPhone and HaloShare targets (or add `DEVELOPMENT_TEAM: <team id>` under `settings: base:` in `project.yml` and regenerate). Automatic signing registers the App Group. Turn on Developer Mode on the phone.
+1. Signing: in Xcode, set your team on the HaloPhone and HaloShare targets (or put `DEVELOPMENT_TEAM = <team id>` in `Config/Local.xcconfig`). Automatic signing registers the App Group. Turn on Developer Mode on the phone.
 2. Mac: Halo must be a build with the link (`../Mac/build.sh`, then quit the old Halo and open `build/Halo.app`, or `./build.sh --install`). macOS asks once to let Halo use the local network: Allow.
 3. Mac: right-click the notch, Pair iPhone. Pairing stays open 2 minutes.
 4. iPhone (same Wi-Fi): run Halo from Xcode. iOS asks for Local Network: Allow (if it was denied, the header says Local Network Is Off and offers Settings). The pairing sheet opens; type the code from the notch.

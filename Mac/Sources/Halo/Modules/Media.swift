@@ -628,7 +628,7 @@ private enum PlayerScript {
     static let music = "com.apple.Music", spotify = "com.spotify.client"
     static let notifications = ["com.apple.Music.playerInfo", "com.spotify.client.PlaybackStateChanged"]
     /// NSAppleScript is not safe to run from two threads at once.
-    private static let queue = DispatchQueue(label: "com.example.halo.playerscript")
+    private static let queue = DispatchQueue(label: "app.newitools.halo.playerscript")
 
     static func scriptable(_ bundle: String) -> Bool { bundle == music || bundle == spotify }
 

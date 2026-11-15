@@ -128,7 +128,7 @@ enum UpdateEngine {
             .filter { $0.pathExtension == "app" && !managed.contains($0.lastPathComponent) }
         return await withTaskGroup(of: (UpdateItem?, String?).self) { group in
             for app in bundles {
-                guard let info = info(app), let id = info["CFBundleIdentifier"] as? String, id != "com.example.halo" else { continue }
+                guard let info = info(app), let id = info["CFBundleIdentifier"] as? String, id != Bundle.main.bundleIdentifier else { continue }
                 let name = app.deletingPathExtension().lastPathComponent
                 if FileManager.default.fileExists(atPath: app.appending(path: "Contents/_MASReceipt").path) {
                     group.addTask { (await appStore(app, id: id, name: name, info: info), nil) }

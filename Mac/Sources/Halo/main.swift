@@ -2,6 +2,9 @@ import AppKit
 import MacToolsKit
 
 MainActor.assumeIsolated {
+    // Settings from the previous bundle id, once, before any module reads them. The self-check never touches them.
+    if !CommandLine.arguments.contains("--self-check") { Migration.run() }
+
     // The module list. A later module = one new ModuleID case, one file, one entry here.
     let modules: [any HaloModule] = [NowPlayingModule(), LyricsModule(), TimerModule(), NotesModule(),
                                      LightsModule(), DevicesModule(), TrayModule(), WeatherModule(), ControlsModule(), LinkModule(), HUDModule(), KeepAwakeModule(),
@@ -11,6 +14,7 @@ MainActor.assumeIsolated {
         HaloMetrics.selfCheck()
         NotchLogic.selfCheck()
         SwipeSkip.selfCheck()
+        Migration.selfCheck()
         precondition(modules.map(\.id) == ModuleID.allCases, "one module per ModuleID, in tab order")
         modules.forEach { $0.selfCheck() }
         print("self-check ok")

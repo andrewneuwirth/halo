@@ -76,6 +76,7 @@
 
 /* Begin PBXFileReference section */
 		01875D161992F82500CBDBDF /* HaloShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HaloShare.entitlements; sourceTree = "<group>"; };
+		153A0F26F51F24B20B2CCB4F /* Halo.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Halo.xcconfig; sourceTree = "<group>"; };
 		19218DD6A160AEF413EF18FA /* TransferRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRows.swift; sourceTree = "<group>"; };
 		1E97EFF0B1145FF14C899030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		201EB5AD298816AF2E5A7E71 /* ConnectionStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatus.swift; sourceTree = "<group>"; };
@@ -214,6 +215,14 @@
 			path = Home;
 			sourceTree = "<group>";
 		};
+		D1B38D42B50B1DD9C3B96CA9 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				153A0F26F51F24B20B2CCB4F /* Halo.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		D32B3A2A7DA900519591B26B /* Theme */ = {
 			isa = PBXGroup;
 			children = (
@@ -260,6 +269,7 @@
 		EDDCD8BAFB1992471420EC65 = {
 			isa = PBXGroup;
 			children = (
+				D1B38D42B50B1DD9C3B96CA9 /* Config */,
 				E2CBC44F7C9BA7698D026708 /* HaloPhone */,
 				587A440C642BFBCF4552EA6C /* HaloPhoneTests */,
 				EFD1FA99281E7AB4A5F793C7 /* HaloShare */,
@@ -349,15 +359,15 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					46FE9787CABF2313ED53C056 = {
-						DevelopmentTeam = TEAMID;
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					50AF46F5F98A9541A7ED492C = {
-						DevelopmentTeam = TEAMID;
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					A06C61A1C2D12BB7C55FF0A2 = {
-						DevelopmentTeam = TEAMID;
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -478,7 +488,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HALO_ID_PREFIX).phone";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -494,7 +504,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.share;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HALO_ID_PREFIX).phone.share";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -510,7 +520,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HALO_ID_PREFIX).phone.tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HaloPhone.app/HaloPhone";
@@ -527,7 +537,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HALO_ID_PREFIX).phone.tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HaloPhone.app/HaloPhone";
@@ -544,7 +554,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone.share;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HALO_ID_PREFIX).phone.share";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -552,6 +562,7 @@
 		};
 		9B0A109CB36CB669F7532FED /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 153A0F26F51F24B20B2CCB4F /* Halo.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -587,7 +598,6 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = TEAMID;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -623,6 +633,7 @@
 		};
 		A9F69B9DEC670119044F555B /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 153A0F26F51F24B20B2CCB4F /* Halo.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -658,7 +669,6 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = TEAMID;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -697,7 +707,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.halo.phone;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HALO_ID_PREFIX).phone";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

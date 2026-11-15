@@ -3,3 +3,4 @@ HaloPhone.xcodeproj/xcuserdata/
 build/
 DerivedData/
 .DS_Store
+Config/Local.xcconfig

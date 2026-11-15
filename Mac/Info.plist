@@ -9,7 +9,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.example.halo</string>
+	<string>app.newitools.Halo</string>
 	<key>CFBundleName</key>
 	<string>Halo</string>
 	<key>CFBundlePackageType</key>

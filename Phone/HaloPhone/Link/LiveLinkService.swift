@@ -20,7 +20,7 @@ final class LiveLinkService: LinkService {
 
     /// Pairing keys live in the Keychain under the App Group, which also works as a keychain access group,
     /// so the share extension can read them too.
-    static let keychainService = "com.example.halo.link"
+    static let keychainService = Bundle.main.object(forInfoDictionaryKey: "HaloKeychainService") as? String ?? "app.newitools.halo.link"
     static let discoveryTimeout: Duration = .seconds(10)
     static let pairingRetry: Duration = .seconds(3)
     static let replyTimeout: Duration = .seconds(8)

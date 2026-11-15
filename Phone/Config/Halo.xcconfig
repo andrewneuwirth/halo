@@ -1,0 +1,6 @@
+// Identity for the iPhone app, its share extension and tests. Strangers build with these defaults; to use your own
+// ids (or keep an existing install's data), copy Local.example.xcconfig to Local.xcconfig (gitignored) and edit it.
+HALO_ID_PREFIX = app.newitools.halo
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

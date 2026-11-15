@@ -69,7 +69,7 @@ protocol HaloLinkHostDelegate {   // @MainActor; return true if you did it
 
 ```swift
 let host = HaloLinkHost(device: LinkDevice(id: installID, name: Host.current().localizedName ?? "Mac"),
-                        store: KeychainPairingStore(service: "com.example.halo.link"),
+                        store: KeychainPairingStore(service: "app.newitools.halo.link"),
                         inbox: downloads.appendingPathComponent("Halo"))
 host.delegate = self                       // lock, timer, Focus, play/pause: Halo decides and does them
 try await host.start()
@@ -115,7 +115,7 @@ func perform(_ action: MacAction) async throws           // .lock .timer(seconds
 
 ```swift
 let client = HaloLinkClient(device: LinkDevice(id: installID, name: UIDevice.current.name),
-                            store: KeychainPairingStore(service: "com.example.halo.link"),
+                            store: KeychainPairingStore(service: "app.newitools.halo.link"),
                             inbox: documents.appendingPathComponent("Inbox"))
 client.startDiscovery()                       // paired Macs connect by themselves
 client.connect(to: client.hosts[0])           // a new Mac: state becomes .pairing(mac, code: nil)

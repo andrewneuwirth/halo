@@ -1,0 +1,5 @@
+// Copy to Local.xcconfig (gitignored). The app is $(HALO_ID_PREFIX).phone, the share extension .phone.share,
+// the App Group group.$(HALO_ID_PREFIX).phone and the pairing Keychain service $(HALO_ID_PREFIX).link.
+// Changing the prefix of an installed build makes a new app: its pairing and inbox start empty.
+// HALO_ID_PREFIX = com.example.halo
+// DEVELOPMENT_TEAM = ABCDE12345

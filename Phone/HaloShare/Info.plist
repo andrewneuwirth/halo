@@ -20,6 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>HaloAppGroup</key>
+	<string>group.$(HALO_ID_PREFIX).phone</string>
+	<key>HaloKeychainService</key>
+	<string>$(HALO_ID_PREFIX).link</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

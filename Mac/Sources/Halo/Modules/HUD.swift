@@ -78,7 +78,7 @@ final class HUDModule: HaloModule, MenuContributor {
             MainActor.assumeIsolated { self?.watchOutput() }
         }
         watchOutput()
-        observers.append((distributed, distributed.addObserver(forName: Notification.Name("com.example.tars.duck"),
+        observers.append((distributed, distributed.addObserver(forName: ListenDuck.notification,
                                                                object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.duckedAt = .now }
         }))

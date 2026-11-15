@@ -4,7 +4,8 @@ import Foundation
 /// One sub-folder ("slot") per item, named so they sort oldest first. A slot holds the file itself,
 /// or `text.halotext` / `link.halolink` for text and links. No manifest to keep in step.
 nonisolated struct SharedInbox: Sendable {
-    static let groupID = "group.com.example.halo.phone"
+    /// From Info.plist, which takes it from Config/Halo.xcconfig's HALO_ID_PREFIX.
+    static let groupID = Bundle.main.object(forInfoDictionaryKey: "HaloAppGroup") as? String ?? "group.app.newitools.halo.phone"
     let directory: URL
 
     /// nil when the App Group entitlement is missing.

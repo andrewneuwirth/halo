@@ -2,16 +2,18 @@
 # Info.plist and entitlements files are generated from here too; do not edit them by hand.
 name: HaloPhone
 options:
-  bundleIdPrefix: com.example.halo
+  bundleIdPrefix: app.newitools.halo
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+configFiles:
+  Debug: Config/Halo.xcconfig
+  Release: Config/Halo.xcconfig
 packages:
   HaloLink:
     path: ../Link
 settings:
   base:
-    DEVELOPMENT_TEAM: TEAMID
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
@@ -30,13 +32,15 @@ targets:
       - package: HaloLink
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.halo.phone
+        PRODUCT_BUNDLE_IDENTIFIER: $(HALO_ID_PREFIX).phone
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
       path: HaloPhone/Info.plist
       properties:
         CFBundleDisplayName: Halo
+        HaloAppGroup: group.$(HALO_ID_PREFIX).phone
+        HaloKeychainService: $(HALO_ID_PREFIX).link
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
@@ -52,18 +56,20 @@ targets:
     entitlements:
       path: HaloPhone/HaloPhone.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.example.halo.phone]
+        com.apple.security.application-groups: ["group.$(HALO_ID_PREFIX).phone"]
   HaloShare:
     type: app-extension
     platform: iOS
     sources: [HaloShare, Shared, HaloPhone/Theme]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.halo.phone.share
+        PRODUCT_BUNDLE_IDENTIFIER: $(HALO_ID_PREFIX).phone.share
     info:
       path: HaloShare/Info.plist
       properties:
         CFBundleDisplayName: Send To Mac
+        HaloAppGroup: group.$(HALO_ID_PREFIX).phone
+        HaloKeychainService: $(HALO_ID_PREFIX).link
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -79,7 +85,7 @@ targets:
     entitlements:
       path: HaloShare/HaloShare.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.example.halo.phone]
+        com.apple.security.application-groups: ["group.$(HALO_ID_PREFIX).phone"]
   HaloPhoneTests:
     type: bundle.unit-test
     platform: iOS
@@ -88,7 +94,7 @@ targets:
       - target: HaloPhone
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.halo.phone.tests
+        PRODUCT_BUNDLE_IDENTIFIER: $(HALO_ID_PREFIX).phone.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   HaloPhone:

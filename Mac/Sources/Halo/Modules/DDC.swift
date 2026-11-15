@@ -17,7 +17,7 @@ enum DDC {
     static var available: Bool { create != nil && readI2C != nil && writeI2C != nil }
 
     /// The I2C bus is one wire per monitor: one request at a time.
-    static let queue = DispatchQueue(label: "com.example.halo.ddc")
+    static let queue = DispatchQueue(label: "app.newitools.halo.ddc")
     static let brightness: UInt8 = 0x10
     private static let address: UInt32 = 0x37        // DDC/CI's 7-bit I2C address
     private static let host: UInt8 = 0x51            // the "register" every DDC/CI message is written to

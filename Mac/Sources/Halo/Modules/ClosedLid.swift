@@ -23,8 +23,8 @@ enum ClosedLid {
         var until: Int      // epoch seconds; 0 = until turned off
     }
 
-    static let queue = DispatchQueue(label: "com.example.halo.closedlid")
-    static let label = "com.example.halo.keepawake-backstop"
+    static let queue = DispatchQueue(label: "app.newitools.halo.closedlid")
+    static let label = "app.newitools.halo.keepawake-backstop"
     /// On battery below this, Closed Lid turns itself off.
     static let batteryFloor = 20
 
@@ -160,7 +160,19 @@ enum ClosedLid {
             _ = run("/bin/launchctl", ["bootout", "\(domain)/\(label)"])
             let ok = run("/bin/launchctl", ["bootstrap", domain, plistURL.path])
             HaloLog.write("KeepAwake", "backstop agent \(ok ? "loaded" : "FAILED to load")")
+            if ok { removeOldBackstop(domain) }
         }
+    }
+
+    /// The agent under the previous bundle id's label runs the same script on the same journal: once the new one
+    /// is loaded, the old one is unloaded and its plist removed, so there is never a moment with neither.
+    static func removeOldBackstop(_ domain: String) {
+        guard let old = Migration.oldDomain.map({ "\($0).keepawake-backstop" }), old != label else { return }
+        let plist = plistURL.deletingLastPathComponent().appending(path: "\(old).plist")
+        guard FileManager.default.fileExists(atPath: plist.path) else { return }
+        _ = run("/bin/launchctl", ["bootout", "\(domain)/\(old)"])
+        try? FileManager.default.removeItem(at: plist)
+        HaloLog.write("KeepAwake", "old backstop agent \(old) removed")
     }
 
     @discardableResult

@@ -3,7 +3,7 @@
 # Uses only that simulator; never touches another project's.  Usage: scripts/screens.sh [--no-build]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BUNDLE=com.example.halo.phone
+BUNDLE=app.newitools.halo.phone   # HALO_ID_PREFIX.phone from Config/Halo.xcconfig
 UDID=$(xcrun simctl list devices | awk -F '[()]' '/Halo Phone \(/ {print $2; exit}')
 [[ -n "$UDID" ]] || UDID=$(xcrun simctl create "Halo Phone" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5)
 if [[ "${1:-}" != "--no-build" ]]; then
