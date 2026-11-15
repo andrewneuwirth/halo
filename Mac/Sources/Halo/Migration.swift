@@ -8,7 +8,7 @@ enum Migration {
     static var oldDomain: String? { Bundle.main.object(forInfoDictionaryKey: "HaloPreviousBundleID") as? String }
 
     /// Keychain items are found by service name. A build that names a previous id keeps that id's services, so the
-    /// iPhone pairing and the Oasis sign-in survive (macOS may ask once to Always Allow the renamed app).
+    /// iPhone pairing survives (macOS may ask once to Always Allow the renamed app).
     static func keychainService(_ part: String, previous: String? = oldDomain) -> String {
         "\(previous ?? "app.newitools.halo").\(part)"
     }

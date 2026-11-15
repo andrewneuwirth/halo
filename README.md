@@ -12,7 +12,7 @@ short walkthrough on first launch.
 - **Weather**, air quality, sunrise and sunset.
 - **Volume and brightness HUD** in the notch, external monitors included (DDC/CI).
 - **Keep Awake**, optionally with the lid closed.
-- **Lights**: keyboard backlight, and Oasis Ambient lamps (optional).
+- **Lights**: the keyboard backlight.
 - **Lock screen** widgets: battery, weather, timer, Now Playing.
 - **Agent alerts** from Claude Code and Codex.
 - **iPhone link**: send photos, files, links and the clipboard both ways, control music, start timers (the `Phone/` app).

@@ -256,14 +256,11 @@ struct PageArt: View {
                     Bar(width: 90 * u); Bar(width: 70 * u); Bar(width: 80 * u)
                 }
             case .lights:
-                VStack(spacing: 7 * u) {
-                    HStack(spacing: 6 * u) {
-                        Image(systemName: "lightbulb.fill").font(.system(size: 10 * u)).foregroundStyle(Color.mtWarn)
-                        ZStack(alignment: .leading) { Bar(width: 80 * u, height: 4 * u); Bar(width: 55 * u, height: 4 * u, bright: true) }
-                    }
-                    HStack(spacing: 6 * u) {
-                        ForEach([Color.white, .yellow, .orange, .red], id: \.self) { Circle().fill($0.opacity(0.85)).frame(width: 9 * u, height: 9 * u) }
-                    }
+                HStack(spacing: 6 * u) {
+                    Image(systemName: "light.max").font(.system(size: 8 * u)).foregroundStyle(.black)
+                        .frame(width: 18 * u, height: 14 * u).background(Capsule().fill(Color.mtInk))
+                    Text("Keyboard").font(.system(size: 7 * u)).foregroundStyle(Color.mtInkMuted)
+                    ZStack(alignment: .leading) { Bar(width: 70 * u, height: 4 * u); Bar(width: 48 * u, height: 4 * u, bright: true) }
                 }
             case .devices:
                 HStack(spacing: 10 * u) {
@@ -755,7 +752,6 @@ enum CustomizePreview {
             guard isOn(id) else { return [] }
             switch id {
             case .lyrics: return [MenuAction("Lyrics Under The Notch", on: true) {}]
-            case .lights: return [MenuAction("Oasis Lights", on: false) {}]
             case .awake: return [MenuAction("Closed Lid", on: false) {}]
             case .hud: return [MenuAction("Pick Color") {}]
             default: return []

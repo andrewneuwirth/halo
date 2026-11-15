@@ -52,14 +52,12 @@ Halo connects to these services, without any identifier of yours beyond what a n
 - `www.youtube.com` / `i.ytimg.com`: artwork for a browser video when the iTunes lookup finds none (the video's title).
 - `open-meteo.com` (forecast, air quality, city search): weather for your coordinates rounded by the service, or the city you typed.
 - **Updates** (off for new users): Homebrew, npm and the apps' own Sparkle update feeds, to find and install updates.
-- **Oasis Lights** (off unless you sign in): Oasis's own sign-in page and cloud, to read and set your lamps. Only the
-  refresh token is kept, in your Keychain.
 
 ## Where your settings live
 
 - `~/Library/Application Support/Halo` (notes, tray, weather cache, agent inbox, the Closed Lid journal and script)
 - `~/Library/Caches/app.newitools.Halo` (lyrics), `~/Library/Logs/Halo` (diagnostic logs, rare events only)
-- Keychain: `app.newitools.halo.link` (iPhone pairing), `app.newitools.halo.oasis` (Oasis sign-in)
+- Keychain: `app.newitools.halo.link` (iPhone pairing)
 - macOS user defaults: `defaults delete app.newitools.Halo` (or your own bundle id) removes them.
 
 ## Changes and contact

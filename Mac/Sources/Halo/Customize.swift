@@ -14,7 +14,7 @@ struct ModuleInfo {
         .lyrics: .init(name: "Lyrics", symbol: "quote.bubble", detail: "Synced lyrics, and the current line under the notch while music plays.", hasTab: true),
         .timer: .init(name: "Timer", symbol: "timer", detail: "A quick countdown with a ring in the wings, and your Focus status.", hasTab: true),
         .notes: .init(name: "Notes", symbol: "note.text", detail: "A notepad that opens from the notch or with Control-Option-Command-N.", hasTab: true),
-        .lights: .init(name: "Lights", symbol: "lightbulb", detail: "Your keyboard backlight, and Oasis lamps if you have them.", hasTab: true),
+        .lights: .init(name: "Lights", symbol: "lightbulb", detail: "Your keyboard backlight, from the notch.", hasTab: true),
         .devices: .init(name: "Devices", symbol: "headphones", detail: "AirPods and Mac battery, the sound output, and per-app volume.", hasTab: true),
         .tray: .init(name: "Tray", symbol: "tray", detail: "Drop files on the notch to hold them for later.", hasTab: true),
         .weather: .init(name: "Weather", symbol: "cloud.sun", detail: "Local weather, air quality, sunrise and sunset.", hasTab: true),
