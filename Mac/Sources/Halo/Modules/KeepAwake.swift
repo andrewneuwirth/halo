@@ -97,6 +97,15 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
         applyClosedLid()
     }
 
+    /// The setup guide (the sudoers rule Closed Lid needs). Its button turns Closed Lid on, with Keep Awake if it is off.
+    func showSetup() {
+        ClosedLidGuide.show { [weak self] in
+            guard let self else { return }
+            self.setClosedLid(true)
+            if case .off = self.state { self.keepAwake(for: nil) }
+        }
+    }
+
     private var keepsDisplay: Bool {
         if case .on(_, let display) = state { return display }
         return UserDefaults.standard.bool(forKey: "awakeDisplay")
@@ -253,10 +262,11 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
             guard let self else { return }
             self.setDisplay(!self.keepsDisplay)
         })
-        menu.addItem(MenuAction(needsSetup ? "Closed Lid Needs Setup" : "Stay Awake With Lid Closed", on: closedLid) { [weak self] in
+        menu.addItem(MenuAction(needsSetup ? "Closed Lid Needs Setup…" : "Stay Awake With Lid Closed", on: closedLid) { [weak self] in
             guard let self else { return }
-            self.setClosedLid(!self.closedLid)
+            self.needsSetup ? self.showSetup() : self.setClosedLid(!self.closedLid)
         })
+        menu.addItem(MenuAction("Closed Lid Setup…") { [weak self] in self?.showSetup() })
         if let line = Self.sleepLine(real: sleepDisabled, held: lidHeld) {
             menu.addItem(withTitle: line, action: nil, keyEquivalent: "").isEnabled = false
         }
@@ -287,6 +297,7 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
     func expanded() -> AnyView { AnyView(AwakePage(module: self)) }
 
     func selfCheck() {
+        ClosedLidGuide.selfCheck()
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let now = Date(timeIntervalSince1970: 3600 * 10 + 125)          // 10:02:05
@@ -334,8 +345,8 @@ private struct AwakePage: View {
                 HaloChip(display ? "Screen: Stays On" : "Screen: Can Sleep", symbol: display ? "display" : "moon") {
                     module.setDisplay(!display)
                 }
-                HaloChip(module.needsSetup ? "Closed Lid Needs Setup" : module.closedLid ? "Lid Closed: Stays Awake" : "Lid Closed: Sleeps",
-                         symbol: "laptopcomputer") { module.setClosedLid(!module.closedLid) }
+                HaloChip(module.needsSetup ? "Set Up Closed Lid…" : module.closedLid ? "Lid Closed: Stays Awake" : "Lid Closed: Sleeps",
+                         symbol: "laptopcomputer") { module.needsSetup ? module.showSetup() : module.setClosedLid(!module.closedLid) }
                 if on { HaloChip("Turn Off", symbol: "xmark") { module.turnOff() } }
             }
         }

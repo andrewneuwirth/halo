@@ -11,7 +11,7 @@ short walkthrough on first launch.
 - **Devices**: AirPods and Mac battery, the sound output, per-app volume.
 - **Weather**, air quality, sunrise and sunset.
 - **Volume and brightness HUD** in the notch, external monitors included (DDC/CI).
-- **Keep Awake**, optionally with the lid closed.
+- **Keep Awake**, optionally with the lid closed (one-time setup, see [Closed Lid](#closed-lid-optional)).
 - **Lights**: the keyboard backlight.
 - **Lock screen** widgets: battery, weather, timer, Now Playing.
 - **Agent alerts** from Claude Code and Codex.
@@ -45,6 +45,30 @@ copy `Phone/Config/Local.example.xcconfig` to `Phone/Config/Local.xcconfig`, set
 | `Phone/` | The iPhone companion (xcodegen project). |
 | `AgentNotify/` | The script Claude Code and Codex hooks call to send alerts to Halo. |
 | `ZenExtension/` | A browser extension that reports YouTube's length and position to Now Playing. |
+
+## Closed Lid (optional)
+
+Keep Awake can also keep the Mac awake with the lid closed. macOS only allows that through `pmset disablesleep`, which
+needs an administrator, and Halo never asks for your password or edits system files. So you add one sudoers rule yourself
+that lets your account run exactly the two commands Halo uses, and nothing else. Until then the option reads
+**Closed Lid Needs Setup…** and opens the same steps inside Halo (right-click → Keep Awake → Closed Lid Setup…).
+
+```sh
+sudo visudo -f /etc/sudoers.d/halo-closed-lid
+```
+
+Add this line (with your own short user name, from `whoami`), save and quit. `visudo` checks it before saving:
+
+```
+yourname ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0
+```
+
+To undo it: `sudo rm /etc/sudoers.d/halo-closed-lid`.
+
+Halo turns `disablesleep` back off when Keep Awake ends, when you quit, and if it crashes (a watchdog and a small launch
+agent), and below 20% battery. Things to know: a closed Mac in a bag stays awake and can get hot, so use it on a desk,
+plugged in; and any app running as you can run those two commands without a password too (they only switch sleep on and
+off). If sleep ever stays off: `sudo pmset -a disablesleep 0`.
 
 ## Privacy
 

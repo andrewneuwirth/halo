@@ -1,8 +1,8 @@
 import Foundation
 import IOKit.ps
 
-/// Keep Awake's Closed Lid option: `sudo -n /usr/bin/pmset -a disablesleep 1`, through the NOPASSWD sudoers rule
-/// that already allows exactly `disablesleep 1` and `disablesleep 0` (a NOPASSWD sudoers rule). Halo never prompts
+/// Keep Awake's Closed Lid option: `sudo -n /usr/bin/pmset -a disablesleep 1`, through a NOPASSWD sudoers rule the
+/// person adds themselves that allows exactly `disablesleep 1` and `disablesleep 0` (`ClosedLidGuide`). Halo never prompts
 /// for a password and never writes sudoers: when `sudo -n` refuses, the option shows "Closed Lid Needs Setup".
 ///
 /// The risk is a Mac that never sleeps again, so every hold is journaled (`keepawake.json`, written atomically

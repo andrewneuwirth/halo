@@ -771,6 +771,7 @@ enum CustomizePreview {
         for page in CustomizePage.allCases {
             shots.append(("customize-\(page.rawValue.lowercased())", AnyView(CustomizeView(store: store, page: page)), size))
         }
+        shots.append(("closed-lid-guide", AnyView(ClosedLidGuideView(user: "you", tryAgain: {})), NSSize(width: 620, height: 900)))
         // The module cards alone, tall enough to see them all.
         shots.append(("modules-full", AnyView(ModulesPage(store: store).background(.background)), NSSize(width: 760, height: 2300)))
         // NavigationSplitView and Form need a real window to lay out; it is never ordered on screen.
