@@ -132,6 +132,8 @@ final class NotesModule: HaloModule, TypingModule {
         store.flush()
         if let hotKey { UnregisterEventHotKey(hotKey) }
         if let handler { RemoveEventHandler(handler) }
+        hotKey = nil
+        handler = nil
     }
 
     func expanded() -> AnyView {

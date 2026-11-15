@@ -4,7 +4,7 @@ import MacToolsKit
 
 enum ModuleID: String, CaseIterable, Codable {
     case nowPlaying, lyrics, timer, notes, lights, devices, tray, weather, controls   // this order is the tab order
-    case link, hud, awake, agents, tars, updates                     // no tab (showsTab false)
+    case link, hud, awake, agents, tars, updates, lockScreen         // no tab (showsTab false)
 }
 
 /// What a module wants from the collapsed notch right now.
@@ -26,8 +26,9 @@ protocol HaloModule: AnyObject {
     var signal: HaloSignal { get }     // must read @Observable state, so the registry sees changes
     var showsTab: Bool { get }         // false: reached only through its flash pill or expand(_:) (the strip holds six tabs)
 
-    func start(_ halo: HaloContext)    // called once at launch, after every module exists
-    func stop()                        // called from applicationWillTerminate
+    func start(_ halo: HaloContext)    // at launch after every module exists, and again when turned back on in Customize
+    func stop()                        // at quit; must undo everything start did, so start can run again
+    func disable()                     // turned off in Customize: stop, plus anything that should not resume (default: stop)
 
     func compactLeading(_ slot: PillSlot) -> AnyView    // left of the notch
     func compactTrailing(_ slot: PillSlot) -> AnyView   // right of the notch
@@ -41,9 +42,18 @@ extension HaloModule {
     var signal: HaloSignal { .none }
     var showsTab: Bool { true }
     func stop() {}
+    func disable() { stop() }
     func compactLeading(_ slot: PillSlot) -> AnyView { AnyView(EmptyView()) }
     func compactTrailing(_ slot: PillSlot) -> AnyView { AnyView(EmptyView()) }
     func selfCheck() {}
+}
+
+/// A module that keeps its own on/off setting (its key predates Customize, and other apps may read it). It always
+/// runs `start`; off, it does no work. Customize turns it on and off through this instead of start/stop.
+@MainActor
+protocol SelfSwitching: AnyObject {
+    var isOn: Bool { get }
+    func setOn(_ on: Bool)
 }
 
 /// A module with settings or actions in the notch's right-click menu (the whole settings surface).
@@ -120,19 +130,99 @@ protocol PhoneLink: AnyObject {
     func forgetPhone()
 }
 
+/// Every module, which of them are on (Customize), and their order. `modules` is the running ones in the saved
+/// order: the tab order, and the tie-break for the wings. Saved as UserDefaults `modules.order` and `modules.off`.
 @MainActor @Observable
 final class ModuleRegistry {
-    let modules: [any HaloModule]                       // tab order
+    let all: [any HaloModule]                           // ModuleID order
+    private(set) var order: [ModuleID]
+    private(set) var off: Set<ModuleID>
+    /// Bumped on every change, so views that also show a self-switching module's own setting redraw.
+    private(set) var revision = 0
 
-    init(_ modules: [any HaloModule]) { self.modules = modules }
+    @ObservationIgnored private var halo: HaloContext?
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(_ modules: [any HaloModule], defaults: UserDefaults = .standard) {
+        all = modules
+        self.defaults = defaults
+        order = Self.parse(defaults.stringArray(forKey: "modules.order"))
+        if let saved = defaults.stringArray(forKey: "modules.off") {
+            off = Set(saved.compactMap(ModuleID.init(rawValue:)))
+        } else {
+            // First run of this version. Someone new starts without the modules that need the developer's own setup;
+            // anyone who used Halo before keeps everything as it was.
+            off = Onboarding.isNewUser(defaults) ? Self.offForNewUsers : []
+            if Onboarding.isNewUser(defaults) { defaults.set(false, forKey: "agentAlerts") }
+            defaults.set(off.map(\.rawValue).sorted(), forKey: "modules.off")
+        }
+    }
+
+    static let offForNewUsers: Set<ModuleID> = [.updates]
+
+    /// The saved order, read leniently: unknown names are skipped and modules missing from it go last, in ModuleID order.
+    static func parse(_ names: [String]?) -> [ModuleID] {
+        var seen = Set<ModuleID>()
+        let saved = (names ?? []).compactMap(ModuleID.init(rawValue:)).filter { seen.insert($0).inserted }
+        return saved + ModuleID.allCases.filter { !seen.contains($0) }
+    }
+
+    /// The running modules, in the saved order. Self-switching ones always run (off, they idle).
+    var modules: [any HaloModule] {
+        order.compactMap { id in all.first { $0.id == id } }.filter { $0 is SelfSwitching || !off.contains($0.id) }
+    }
 
     func module(_ id: ModuleID) -> (any HaloModule)? { modules.first { $0.id == id } }
+
+    func isOn(_ id: ModuleID) -> Bool {
+        guard let m = all.first(where: { $0.id == id }) else { return false }
+        return (m as? SelfSwitching)?.isOn ?? !off.contains(id)
+    }
+
+    /// Starts the running modules and the media reader if anything needs it. Once, at launch.
+    func start(_ halo: HaloContext) {
+        self.halo = halo
+        syncMedia()
+        modules.forEach { $0.start(halo) }
+    }
+
+    /// Turns a module on or off, live: off stops its work (observers, timers, helpers), on starts it again.
+    func setOn(_ id: ModuleID, _ on: Bool) {
+        guard let m = all.first(where: { $0.id == id }), isOn(id) != on else { return }
+        if let s = m as? SelfSwitching {
+            s.setOn(on)
+        } else if on {
+            off.remove(id)
+            syncMedia()
+            if let halo { m.start(halo) }
+        } else {
+            if case .expanded(id) = halo?.notch.state { halo?.notch.collapse() }
+            off.insert(id)
+            m.disable()
+            syncMedia()
+        }
+        defaults.set(off.map(\.rawValue).sorted(), forKey: "modules.off")
+        revision += 1
+    }
+
+    func setOrder(_ ids: [ModuleID]) {
+        order = Self.parse(ids.map(\.rawValue))
+        defaults.set(order.map(\.rawValue), forKey: "modules.order")
+        revision += 1
+    }
+
+    /// The Now Playing reader (a perl child) runs only while something shows or sends what it reads.
+    private func syncMedia() {
+        guard let media = halo?.media else { return }
+        let needed = [ModuleID.nowPlaying, .lyrics, .link, .lockScreen].contains { isOn($0) }
+        needed ? media.start() : media.stop()
+    }
 
     var phone: (any PhoneLink)? { modules.lazy.compactMap { $0 as? PhoneLink }.first }
 
     var caption: String? { modules.lazy.compactMap { ($0 as? NotchCaption)?.caption }.first }
 
-    /// Modules whose signal is not .none: urgent first, then priority descending, then tab order.
+    /// Modules whose signal is not .none: urgent first, then priority descending, then the saved order.
     var active: [any HaloModule] {
         modules.enumerated()
             .filter { $0.element.signal != .none }
@@ -141,6 +231,12 @@ final class ModuleRegistry {
                     < ($1.element.signal == .urgent ? 0 : 1, -$1.element.priority, $1.offset)
             }
             .map(\.element)
+    }
+
+    static func selfCheck() {
+        precondition(parse(nil) == ModuleID.allCases, "registry: no saved order means ModuleID order")
+        let mixed = parse(["weather", "nope", "timer", "weather"])
+        precondition(mixed.prefix(2) == [.weather, .timer] && mixed.count == ModuleID.allCases.count, "registry: lenient order")
     }
 }
 

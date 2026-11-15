@@ -34,6 +34,7 @@ final class DevicesModule: HaloModule {
     @ObservationIgnored private var halo: HaloContext?
     @ObservationIgnored private var poll: Task<Void, Never>?
     @ObservationIgnored private var powerSource: CFRunLoopSource?
+    @ObservationIgnored private var outputListener: AudioObjectPropertyListenerBlock?
 
     // Levels lag a connect, so ask again at +3 s and +10 s. After that only an opened tab asks:
     // each read is a system_profiler launch, and nothing collapsed shows the levels.
@@ -58,9 +59,11 @@ final class DevicesModule: HaloModule {
         }
 
         var address = AudioOutput.defaultDevice
-        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main) { [weak self] _, _ in
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             MainActor.assumeIsolated { self?.readOutput(announce: true) }
         }
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+        outputListener = listener
     }
 
     func stop() {
@@ -68,6 +71,11 @@ final class DevicesModule: HaloModule {
         poll?.cancel()
         if let powerSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSource, .commonModes) }
         powerSource = nil
+        if let outputListener {
+            var address = AudioOutput.defaultDevice
+            AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, outputListener)
+        }
+        outputListener = nil
     }
 
     func compactLeading(_ slot: PillSlot) -> AnyView { AnyView(FlashLeading(module: self)) }

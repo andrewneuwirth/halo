@@ -274,12 +274,7 @@ final class HUDModule: HaloModule, MenuContributor {
     func menuItems() -> [NSMenuItem] {
         var items: [NSMenuItem] = []
         if trusted {
-            items.append(MenuAction("Volume And Brightness HUD", on: enabled) { [weak self] in
-                guard let self else { return }
-                self.enabled.toggle()
-                UserDefaults.standard.set(self.enabled, forKey: "hudKeys")
-                self.update()
-            })
+            items.append(MenuAction("Volume And Brightness HUD", on: enabled) { [weak self] in self.map { $0.setOn(!$0.enabled) } })
         } else {
             // The system prompt, then System Settings; the grant is picked up when it lands.
             items.append(MenuAction("Allow Accessibility For The HUD…") {
@@ -666,5 +661,15 @@ enum OSDGuard {
             sigemptyset(&action.sa_mask)
             sigaction(signal, &action, nil)
         }
+    }
+}
+
+/// Customize's switch is the `hudKeys` setting: off, the key tap is removed and volume changes are not shown.
+extension HUDModule: SelfSwitching {
+    var isOn: Bool { enabled }
+    func setOn(_ on: Bool) {
+        enabled = on
+        UserDefaults.standard.set(on, forKey: "hudKeys")
+        update()
     }
 }

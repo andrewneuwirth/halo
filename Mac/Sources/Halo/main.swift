@@ -8,16 +8,26 @@ MainActor.assumeIsolated {
     // The module list. A later module = one new ModuleID case, one file, one entry here.
     let modules: [any HaloModule] = [NowPlayingModule(), LyricsModule(), TimerModule(), NotesModule(),
                                      LightsModule(), DevicesModule(), TrayModule(), WeatherModule(), ControlsModule(), LinkModule(), HUDModule(), KeepAwakeModule(),
-                                     AgentsModule(), TarsModule(), UpdatesModule()]
+                                     AgentsModule(), TarsModule(), UpdatesModule(), LockScreenModule()]
 
     if CommandLine.arguments.contains("--self-check") {
         HaloMetrics.selfCheck()
         NotchLogic.selfCheck()
         SwipeSkip.selfCheck()
         Migration.selfCheck()
+        ModuleRegistry.selfCheck()
+        Onboarding.selfCheck()
+        precondition(modules.allSatisfy { $0.showsTab == $0.id.hasTab }, "Customize's tab list matches the modules")
         precondition(modules.map(\.id) == ModuleID.allCases, "one module per ModuleID, in tab order")
         modules.forEach { $0.selfCheck() }
         print("self-check ok")
+        exit(0)
+    }
+
+    // The Customize window and the first-launch walkthrough, rendered offscreen with made-up data (no settings touched).
+    if let flag = CommandLine.arguments.firstIndex(of: "--customize-preview"), CommandLine.arguments.count > flag + 1 {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        CustomizePreview.run(into: CommandLine.arguments[flag + 1])
         exit(0)
     }
 
@@ -177,7 +187,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let media = Media()
     private let registry: ModuleRegistry
     private var panels: NotchPanels?
-    private var lockLayer: LockLayer?
 
     /// A plain kill quits properly too, so the media adapter's child process never outlives Halo.
     private var termination: DispatchSourceSignal?
@@ -196,11 +205,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let halo = HaloContext(notch: controller, media: media, registry: registry)
         let panels = NotchPanels(controller: controller, registry: registry, media: media)
         self.panels = panels
-        media.start()
-        registry.modules.forEach { $0.start(halo) }
+        registry.start(halo)
         panels.place()
-        lockLayer = LockLayer(media: media, registry: registry)
-        lockLayer?.start()
+        if Onboarding.showsWalkthrough { CustomizeWindow.show(registry, walkthrough: true) }
         // `--open <module>`: open the notch on a page at launch, for checking pages on screen.
         if let flag = CommandLine.arguments.firstIndex(of: "--open"), CommandLine.arguments.count > flag + 1,
            let id = ModuleID(rawValue: CommandLine.arguments[flag + 1]) {
@@ -209,7 +216,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        lockLayer?.stop()
         media.stop()
         registry.modules.forEach { $0.stop() }
     }

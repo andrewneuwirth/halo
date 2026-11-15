@@ -179,10 +179,18 @@ final class LyricsModule: HaloModule, NotchCaption, MenuContributor {
 
     func start(_ halo: HaloContext) {
         self.halo = halo
+        running = true
         watchTrack()
     }
 
-    func stop() { follow?.cancel() }
+    func stop() {
+        running = false
+        follow?.cancel()
+        caption = nil
+    }
+
+    /// False after stop, so the observation loop ends instead of doubling up on the next start.
+    @ObservationIgnored private var running = false
 
     func menuItems() -> [NSMenuItem] {
         [MenuAction("Lyrics Under The Notch", on: underNotch) { [weak self] in
@@ -197,6 +205,7 @@ final class LyricsModule: HaloModule, NotchCaption, MenuContributor {
     private func watchTrack() {
         withObservationTracking { _ = halo?.media.track } onChange: { [weak self] in
             Task { @MainActor in
+                guard self?.running == true else { return }
                 self?.rearm()
                 self?.watchTrack()
             }

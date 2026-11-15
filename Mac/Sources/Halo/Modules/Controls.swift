@@ -35,7 +35,7 @@ private struct ControlsPage: View {
         let items = groups.flatMap { $0 }
         // Tars's Speak Replies and Train Wake Word live on Tars's own card and the right-click menu; the page has
         // room for the on/off switches only (132 pt).
-        let onCard: Set<String> = ["Speak Replies", "Train Wake Word…"]
+        let onCard: Set<String> = ["Speak Replies", "Train Wake Word…", "Oasis Lights"]   // Oasis: Customize and the right-click menu
         let toggles = items.compactMap { $0 as? MenuAction }.filter { $0.isToggle && !onCard.contains($0.title) }
         // Pop-up menus (Keep Awake) before one-off chips (Pick Colour).
         let others = items.filter { !(($0 as? MenuAction)?.isToggle ?? false) && $0.title != "Test Alert" && !onCard.contains($0.title) }

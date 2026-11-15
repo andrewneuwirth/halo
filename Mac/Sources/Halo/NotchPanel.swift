@@ -342,6 +342,8 @@ final class NotchHostingView: NSHostingView<NotchView> {
         let menu = NSMenu()
         // NSHostingView answers menu validation with "no" for actions it doesn't know, which greyed out every item.
         menu.autoenablesItems = false
+        menu.addItem(withTitle: "Customize Halo…", action: #selector(customize), keyEquivalent: "").target = self
+        menu.addItem(.separator())
         appSettings().forEach(menu.addItem)
         if let phone = rootView.registry.phone {
             menu.addItem(.separator())
@@ -366,6 +368,8 @@ final class NotchHostingView: NSHostingView<NotchView> {
         guard let phone = rootView.registry.phone else { return }
         if phone.isPairingOpen { phone.closePairing() } else { phone.openPairing() }
     }
+
+    @objc private func customize() { CustomizeWindow.show(rootView.registry) }
 
     @objc private func forgetPhone() { rootView.registry.phone?.forgetPhone() }
 }

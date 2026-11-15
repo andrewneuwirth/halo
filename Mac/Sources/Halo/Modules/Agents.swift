@@ -405,3 +405,9 @@ private struct AlertRow: View {
         .animation(MT.Motion.allowed(MT.Motion.quick), value: hover)
     }
 }
+
+/// Customize's switch is the `Agent Alerts` setting itself: off, Halo stops reading the inbox.
+extension AgentsModule: SelfSwitching {
+    var isOn: Bool { enabled }
+    func setOn(_ on: Bool) { setEnabled(on) }
+}

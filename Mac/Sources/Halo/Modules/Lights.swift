@@ -1,9 +1,10 @@
 import SwiftUI
+import AppKit
 import MacToolsKit
 
 /// The Lights tab: the Oasis Ambient lights (`OasisLights`). Power, brightness and the light's own presets.
 @MainActor
-final class LightsModule: HaloModule {
+final class LightsModule: HaloModule, MenuContributor {
     let id = ModuleID.lights
     let title = "Lights"
     let symbol = "lightbulb"
@@ -11,7 +12,11 @@ final class LightsModule: HaloModule {
     init() {}
 
     func start(_ halo: HaloContext) {
-        if OasisLights.shared.signedIn { Task { await OasisLights.shared.refresh() } }
+        if OasisLights.shared.enabled, OasisLights.shared.signedIn { Task { await OasisLights.shared.refresh() } }
+    }
+
+    func menuItems() -> [NSMenuItem] {
+        [MenuAction("Oasis Lights", on: OasisLights.shared.enabled) { OasisLights.shared.enabled.toggle() }]
     }
 
     func expanded() -> AnyView { AnyView(LightsPage(lights: .shared)) }
@@ -32,9 +37,13 @@ private struct LightsPage: View {
 
     var body: some View {
         VStack(spacing: MT.Space.s10) {
-            oasis.frame(maxHeight: .infinity)
+            if lights.enabled { oasis.frame(maxHeight: .infinity) }
             if let level = keyboard.level { keyboardRow(level) }
+            if !lights.enabled && keyboard.level == nil {
+                HaloEmptyState("lightbulb", "No Lights", detail: "Turn on Oasis Lights in Customize Halo, or use a Mac with a keyboard backlight.")
+            }
         }
+        .frame(maxHeight: .infinity)
         .padding(.bottom, MT.Space.s4)
         .task { keyboard.refresh() }
     }
@@ -149,6 +158,7 @@ extension OasisLights {
         func has(_ pattern: String) -> Bool { t.range(of: pattern, options: .regularExpression) != nil }
         // "light mode" is the Mac's appearance, not these lights.
         guard skill != nil || has(#"\b(lights|lamps?|ambients?|oasis)\b"#) || (has(#"\blight\b"#) && !has(#"\blight (mode|theme|appearance)\b"#)) else { return nil }
+        guard enabled else { return "Oasis Lights Are Off In Halo" }
         guard signedIn, !lights.isEmpty else { return signedIn ? "Lights Still Loading" : "Connect Oasis in Halo First" }
         let percent = t.range(of: #"\b\d{1,3}\b"#, options: .regularExpression).flatMap { Int(t[$0]) }.map { Double(min($0, 100)) / 100 }
         let preset = brainPreset ?? Self.preset(in: t)

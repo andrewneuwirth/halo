@@ -60,6 +60,12 @@ final class KeepAwakeModule: HaloModule, MenuContributor {
         }
     }
 
+    /// Turned off in Customize: Keep Awake ends now rather than coming back when the module does.
+    func disable() {
+        turnOff()
+        stop()
+    }
+
     func stop() {
         expiry?.cancel()
         release()

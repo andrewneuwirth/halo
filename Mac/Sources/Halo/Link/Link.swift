@@ -56,6 +56,9 @@ final class LinkModule: HaloModule, PhoneLink, HaloLinkHostDelegate {
     @ObservationIgnored let setup: Setup
     @ObservationIgnored private var halo: HaloContext?
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    /// The host's event stream has one reader for its whole life: a cancelled reader would end the stream for good.
+    @ObservationIgnored private var events: Task<Void, Never>?
+    @ObservationIgnored private var running = false
     @ObservationIgnored private var pairingTimeout: Task<Void, Never>?
     /// What was last pushed: `.none` before the first push, `.some(nil)` for "nothing playing".
     @ObservationIgnored private var pushed: NowPlaying?? = .none
@@ -123,17 +126,21 @@ final class LinkModule: HaloModule, PhoneLink, HaloLinkHostDelegate {
     func start(_ halo: HaloContext) {
         self.halo = halo
         host.delegate = self
+        running = true
+        if events == nil { events = Task { for await event in host.events { handle(event) } } }
         tasks += [
             Task { await listen() },
             Task { await followState() },
-            Task { for await event in host.events { handle(event) } },
         ]
+        pushed = .none
         watchMedia()
     }
 
     func stop() {
+        running = false
         tasks.forEach { $0.cancel() }
-        pairingTimeout?.cancel()
+        tasks = []
+        closePairing()
         host.stop()
     }
 
@@ -188,6 +195,7 @@ final class LinkModule: HaloModule, PhoneLink, HaloLinkHostDelegate {
             _ = (media.state, media.artwork)
         } onChange: { [weak self] in
             Task { @MainActor in
+                guard self?.running == true else { return }
                 self?.pushNowPlaying()
                 self?.watchMedia()
             }
