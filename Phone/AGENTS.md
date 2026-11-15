@@ -61,7 +61,7 @@ scripts/screens.sh                           # build, install, capture every scr
 - Pairing: `-mock pairing` (keypad), add `-pairingCode 000000` for the wrong-code state, `-pairingCode 123456` for paired.
 - Incoming: `-mock incoming` (arrives, then the Arrival Card); add `-incomingProgress 0.67` to hold it at 67% receiving.
 - Timer: `-mock connected -screen timer`. Settings: `-mock connected -screen settings` (accessibility frame: set the simulator's text size to an accessibility size).
-- The ladybug button in the header (Debug only) triggers incoming files, failures and forget.
+- The ladybug button in the header (Debug only) triggers incoming files, failures and forget. `-screenshots YES` hides it for marketing shots.
 
 ## How the link is wired
 

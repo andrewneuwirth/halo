@@ -29,7 +29,8 @@ struct ConnectionHeader: View {
     private var chrome: some View {
         HStack(spacing: Theme.Space.s8) {
             #if DEBUG
-            DebugMenu(model: model)
+            // `-screenshots YES` hides it, so marketing shots look like the shipping app.
+            if !UserDefaults.standard.bool(forKey: "screenshots") { DebugMenu(model: model) }
             #endif
             Button { model.sheet = .settings } label: {
                 Image(systemName: "gearshape").roundChrome()
