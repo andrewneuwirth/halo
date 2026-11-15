@@ -1,34 +1,69 @@
+<div align="center">
+
+<img src="docs/icon.png" width="128" height="128" alt="Halo app icon">
+
 # Halo
 
-A companion for the MacBook notch, from [newi tools](https://newitools.app/halo/). Hover the notch to peek, click it to
-open, right-click it for settings. Every part can be turned off or reordered in **Customize Halo…**, and new users get a
-short walkthrough on first launch.
+A Dynamic Island for your Mac's notch. Music, timers, notes, files and alerts, right where your eyes already are.<br>
+Hover the notch to peek, click it to open, right-click it for settings.
 
-- **Now Playing** from any app (Music, Spotify, browsers), with artwork, controls, a waveform in the wings and synced **lyrics**.
-- **Timer** with a ring in the wings, and your Focus status.
-- **Notes**: a notepad in the notch (Control-Option-Command-N).
-- **Tray**: drop files near the notch to hold them.
-- **Devices**: AirPods and Mac battery, the sound output, per-app volume.
-- **Weather**, air quality, sunrise and sunset.
-- **Volume and brightness HUD** in the notch, external monitors included (DDC/CI).
-- **Keep Awake**, optionally with the lid closed (one-time setup, see [Closed Lid](#closed-lid-optional)).
-- **Lights**: the keyboard backlight.
-- **Lock screen** widgets: battery, weather, timer, Now Playing.
-- **Agent alerts** from Claude Code and Codex.
-- **iPhone link**: send photos, files, links and the clipboard both ways, control music, start timers (the `Phone/` app).
+[![macOS 26+](https://img.shields.io/badge/macOS-26%2B-black?logo=apple)](https://newitools.app/halo/)
+[![Latest release](https://img.shields.io/github/v/release/andrewneuwirth/halo)](https://github.com/andrewneuwirth/halo/releases/latest)
+[![CI](https://github.com/andrewneuwirth/halo/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewneuwirth/halo/actions/workflows/ci.yml)
+[![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white)](Mac/Package.swift)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## Requirements
+[**Download**](https://github.com/andrewneuwirth/halo/releases/latest) · [Website](https://newitools.app/halo/) · [Changelog](https://newitools.app/halo/changelog/) · [Privacy](PRIVACY.md)
 
-macOS 26 on Apple silicon. Halo is made for a MacBook with a notch; on other displays it draws a notch-shaped bar at the
-top of the screen.
+<br>
 
-## Build from source
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/now-playing-dark.jpg">
+  <img src="docs/now-playing-light.jpg" width="760" alt="Halo's open notch on the Now Playing tab: artwork, title, progress and playback controls">
+</picture>
+
+</div>
+
+No account, no server, nothing collected. SwiftUI in an AppKit panel, macOS 26, Apple silicon. Every part can be turned
+off or reordered in **Customize Halo…**, and new users get a short walkthrough on first launch.
+
+## Features
+
+| Now Playing | Timer and Notes | Tray |
+| --- | --- | --- |
+| Any app that shows in macOS Now Playing (Music, Spotify, browsers), with artwork, controls, a waveform in the wings and synced **lyrics**. | A timer with a ring in the wings, your Focus status, and a notepad in the notch (Control-Option-Command-N). | Drop files near the notch to hold them there until you need them. |
+| **Devices and Weather** | **HUD and Keep Awake** | **Alerts and lock screen** |
+| AirPods and Mac battery, the sound output, per-app volume. Weather, air quality, sunrise and sunset. | Volume and brightness in the notch, external monitors included (DDC/CI). Keep Awake, optionally with the lid closed ([setup](#closed-lid-optional)). The keyboard backlight. | Claude Code and Codex alerts (off until you turn them on). Lock screen widgets: battery, weather, timer, Now Playing. |
+
+<p align="center"><img src="Mac/docs/screens/controls-page.png" width="560" alt="The Controls tab: volume and brightness sliders, Keep Awake and switches for Open at Login, Lock Screen Widgets, Lyrics and the HUD"></p>
+
+## iPhone companion (coming soon)
+
+The Halo iPhone app sends photos, files, links and the clipboard both ways, controls the music and volume, and starts
+timers on the Mac, over your own Wi-Fi, encrypted after you pair with a 6-digit code shown in the notch. It isn't on the
+App Store yet; the source is in `Phone/` and builds with Xcode.
+
+<table>
+<tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.webp"><img src="docs/home-light.webp" alt="The iPhone app: the connected Mac, Send To Mac, the music remote and Mac actions"></picture><br><sub>Home</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pairing-dark.webp"><img src="docs/pairing-light.webp" alt="Pairing with the code from the notch"></picture><br><sub>Pairing</sub></td>
+</tr>
+</table>
+
+## Install
+
+Download `Halo-0.1.0.dmg` from [Releases](https://github.com/andrewneuwirth/halo/releases/latest), open it and drag Halo
+to Applications. It's signed with Developer ID and notarized by Apple, updates itself, and needs macOS 26 on an Apple
+silicon Mac. Halo is made for a MacBook with a notch; on other displays it draws a notch-shaped bar at the top of the
+screen.
+
+### Build from source
 
 Xcode 26 (Swift 6.2). MacToolsKit comes from [mac-tools-kit](https://github.com/andrewneuwirth/mac-tools-kit); keep a
 checkout at `../Kit` (beside this repository) to work on both, otherwise SwiftPM fetches it.
 
 ```sh
-cd Mac
+git clone https://github.com/andrewneuwirth/halo.git Halo && cd Halo/Mac
 swift build && .build/debug/Halo --self-check   # must print "self-check ok"
 ./build.sh                                      # build/Halo.app (Now Playing needs cmake for the bundled adapter)
 open build/Halo.app
@@ -75,6 +110,11 @@ off). If sleep ever stays off: `sudo pmset -a disablesleep 0`.
 Halo has no server and collects nothing. It talks to a few public services for lyrics, artwork and weather, and to your
 iPhone only on your own network. Details: [PRIVACY.md](PRIVACY.md).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [Mac/AGENTS.md](Mac/AGENTS.md). Security issues: [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT, see [LICENSE](LICENSE). Bundled: [mediaremote-adapter](Mac/Vendor/mediaremote-adapter/LICENSE) (BSD 3-Clause).
+[MIT](LICENSE). Halo is part of [newi tools](https://newitools.app/halo/). Bundled:
+[mediaremote-adapter](Mac/Vendor/mediaremote-adapter/LICENSE) (BSD 3-Clause).

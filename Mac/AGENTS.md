@@ -50,6 +50,7 @@ swift run Halo --self-check   # pure-logic checks, prints "self-check ok"
 .build/debug/Halo --closed-lid-check on-off|hang        # REAL disablesleep: on then off, or on then wait for kill -9
 ./build.sh               # build/Halo.app
 ./build.sh --install     # replace /Applications/Halo.app and relaunch: only when the owner asks
+./build.sh --release     # Developer ID + hardened runtime + timestamp, ignores config.local.env; then ../../Kit/tools/release-app.sh build/Halo.app dist
 build/Halo.app/Contents/MacOS/Halo --lock-check "$PWD/docs/screens"   # lock layer PNGs + invisible Space cycle (needs the bundle for Now Playing)
 swift run HaloLockProbe --self-check   # the stage-1 probe
 .build/debug/Halo --osd-check quit|crash|hang   # pauses OSDUIHelper then leaves that way; ps must show it back in S
