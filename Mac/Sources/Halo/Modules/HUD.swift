@@ -91,6 +91,9 @@ final class HUDModule: HaloModule, MenuContributor {
     /// ducking music while it listens). Post `app.newitools.halo.duck` just before such a change: the HUD skips it.
     static let duckNotification = Notification.Name("app.newitools.halo.duck")
     private var duckedAt = Date.distantPast
+    /// The same, from inside Halo: a private module (see Package.swift) that ducks reports its last duck here, which
+    /// is never later than the distributed notice.
+    static var lastDuck: () -> Date = { .distantPast }
     private static let duckQuiet: TimeInterval = 1.5
 
     /// A level within 1% (CoreAudio's float wobble when a headset mic starts) and the same mute and device is no change.
@@ -128,7 +131,7 @@ final class HUDModule: HaloModule, MenuContributor {
         defer { lastHeard = new }
         guard Self.differs(new, lastHeard) else { return }
         // An app that ducks the sound while it listens and puts it back after: that's not the owner changing the volume.
-        guard Date.now.timeIntervalSince(duckedAt) > Self.duckQuiet else { return }
+        guard Date.now.timeIntervalSince(max(duckedAt, Self.lastDuck())) > Self.duckQuiet else { return }
         // A key Halo handled (or the open page's slider) already showed this very value.
         guard !(new == event && Date.now.timeIntervalSince(shownAt) < Self.echo) else { return }
         show(new)

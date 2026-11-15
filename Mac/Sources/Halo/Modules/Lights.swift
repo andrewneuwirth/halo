@@ -2,26 +2,45 @@ import SwiftUI
 import AppKit
 import MacToolsKit
 
-/// The Lights tab: the keyboard backlight (`KeyboardLight`), a Control Center-style row.
+/// Other lights a module from the private folder (see Package.swift) adds to the Lights tab: a row above the keyboard
+/// row while `shown`, and menu items for the Lights card in Customize and the right-click menu (mark switches
+/// `offControls` to keep them off the Controls page). Register in `privateModules()`, before the modules start.
 @MainActor
-final class LightsModule: HaloModule {
+protocol LightsSource: AnyObject {
+    var shown: Bool { get }            // must read @Observable state, so the page follows it
+    func row() -> AnyView
+    func menuItems() -> [NSMenuItem]
+    func start()                       // with the Lights module
+    func selfCheck()
+}
+
+/// The Lights tab: the keyboard backlight (`KeyboardLight`), a Control Center-style row, plus any `LightsSource`.
+@MainActor
+final class LightsModule: HaloModule, MenuContributor {
     let id = ModuleID.lights
     let title = "Lights"
     let symbol = "lightbulb"
+    static var sources: [any LightsSource] = []
 
     init() {}
 
-    func start(_ halo: HaloContext) {}
+    func start(_ halo: HaloContext) { Self.sources.forEach { $0.start() } }
+
+    func menuItems() -> [NSMenuItem] { Self.sources.flatMap { $0.menuItems() } }
 
     func expanded() -> AnyView { AnyView(LightsPage()) }
+
+    func selfCheck() { Self.sources.forEach { $0.selfCheck() } }
 }
 
 private struct LightsPage: View {
     var body: some View {
+        let shown = LightsModule.sources.filter(\.shown)
         VStack(spacing: MT.Space.s10) {
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, source in source.row() }
             if let level = keyboard.level {
                 keyboardRow(level)
-            } else {
+            } else if shown.isEmpty {
                 HaloEmptyState("lightbulb", "No Keyboard Light", detail: "This Mac has no keyboard backlight Halo can reach.")
             }
         }

@@ -608,6 +608,19 @@ private struct OptionsList: View {
 
 // MARK: Permissions
 
+/// Rows a module from the private folder (see Package.swift) adds to Customize; set them in `privateModules()`.
+/// `permissions`: on the Permissions page while `module` is on. `automation`: an Automation section on the Shortcuts
+/// page, one row per distributed notification name another app can post.
+@MainActor
+enum CustomizeExtras {
+    struct Permission {
+        let module: ModuleID, title: String, symbol: String, tint: Color, text: String
+        let granted: () -> Bool, request: () -> Void
+    }
+    static var permissions: [Permission] = []
+    static var automation: [(title: String, notification: String, text: String)] = []
+}
+
 private struct PermissionsPage: View {
     let store: any CustomizeStore
 
@@ -630,6 +643,9 @@ private struct PermissionsPage: View {
                                   text: "Shows your Focus mode beside the timer. Halo reads only the Focus files.",
                                   granted: FocusMonitor.read() != .unknown) {
                         openPrivacy("Privacy_AllFiles")
+                    }
+                    ForEach(CustomizeExtras.permissions.filter { store.isOn($0.module) }, id: \.title) { p in
+                        PermissionRow(title: p.title, symbol: p.symbol, tint: p.tint, text: p.text, granted: p.granted(), request: p.request)
                     }
                 } footer: {
                     Text("Halo works without these, with less. macOS asks for the rest the first time they're needed: "
@@ -680,6 +696,17 @@ private struct ShortcutsPage: View {
             Section {
                 ForEach(rows, id: \.1) { symbol, title, text in
                     Label { Text(title); Text(text) } icon: { SettingsIcon(symbol: symbol, tint: .purple) }
+                }
+            }
+            if !CustomizeExtras.automation.isEmpty {
+                Section {
+                    ForEach(CustomizeExtras.automation, id: \.notification) { row in
+                        LabeledContent { Text(row.notification).textSelection(.enabled) } label: { Text(row.title); Text(row.text) }
+                    }
+                } header: {
+                    Text("Automation")
+                } footer: {
+                    Text("Post these distributed notifications from Hammerspoon, a script or another app.")
                 }
             }
         }
