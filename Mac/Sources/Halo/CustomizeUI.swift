@@ -1,4 +1,5 @@
 import AppKit
+import MacToolsUpdates
 import SwiftUI
 import CoreLocation
 import MacToolsKit
@@ -751,6 +752,7 @@ private struct AboutPage: View {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development")
                 LabeledContent("Made By", value: "newi tools")
             }
+            AppUpdateSettings(showsVersion: false)
             Section {
                 Button("Show the Welcome Again") { CustomizeWindow.showWalkthrough(store) }
                 Link("Website", destination: URL(string: "https://newitools.app/halo/")!)

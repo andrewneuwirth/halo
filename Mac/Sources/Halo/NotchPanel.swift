@@ -1,4 +1,5 @@
 import SwiftUI
+import MacToolsUpdates
 import AppKit
 import MacToolsKit
 
@@ -343,6 +344,7 @@ final class NotchHostingView: NSHostingView<NotchView> {
         // NSHostingView answers menu validation with "no" for actions it doesn't know, which greyed out every item.
         menu.autoenablesItems = false
         menu.addItem(withTitle: "Customize Halo…", action: #selector(customize), keyEquivalent: "").target = self
+        menu.addItem(AppUpdater.shared.menuItem())
         menu.addItem(.separator())
         appSettings().forEach(menu.addItem)
         if let phone = rootView.registry.phone {

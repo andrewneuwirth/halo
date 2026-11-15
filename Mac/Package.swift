@@ -26,7 +26,8 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Halo",
-            dependencies: [.product(name: "MacToolsKit", package: kitPackage), .product(name: "HaloLink", package: "Link"), "HaloLockScreen"]
+            dependencies: [.product(name: "MacToolsKit", package: kitPackage), .product(name: "MacToolsUpdates", package: kitPackage),
+                           .product(name: "HaloLink", package: "Link"), "HaloLockScreen"]
                 + (hasPrivate ? [.product(name: privatePackage.lastPathComponent, package: privatePackage.lastPathComponent)] : []),
             path: "Sources/Halo",
             // LockScreen: its own target below, shared with the probe. bundle.sh: the private folder's build.sh step.

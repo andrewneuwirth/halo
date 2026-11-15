@@ -1,4 +1,5 @@
 import AppKit
+import MacToolsUpdates
 import MacToolsKit
 
 MainActor.assumeIsolated {
@@ -211,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registry.start(halo)
         panels.place()
         if Onboarding.showsWalkthrough { CustomizeWindow.show(registry, walkthrough: true) }
+        AppUpdater.start()   // Halo's own updates (Sparkle); the Updates module is about other apps
         // `--open <module>`: open the notch on a page at launch, for checking pages on screen.
         if let flag = CommandLine.arguments.firstIndex(of: "--open"), CommandLine.arguments.count > flag + 1,
            let id = ModuleID(rawValue: CommandLine.arguments[flag + 1]) {

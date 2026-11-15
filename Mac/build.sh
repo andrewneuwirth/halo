@@ -54,6 +54,10 @@ else
   echo "==> WARNING: mediaremote-adapter was not built (cmake missing or the build failed); Now Playing will be unavailable"
 fi
 
+# Sparkle (updates): embedded and its helpers signed inside-out before the app, see Kit's docs/updates.md.
+KIT=../../Kit; [ -d "$KIT" ] || KIT=.build/checkouts/mac-tools-kit
+"$KIT/tools/embed-sparkle.sh" "$APP" "$IDENTITY"
+
 echo "==> Signing with $IDENTITY"
 # The hardened runtime silently refuses Location without this entitlement: no prompt, no fix.
 codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$APP"
