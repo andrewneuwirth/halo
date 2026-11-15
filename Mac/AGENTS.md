@@ -105,7 +105,7 @@ open -a /Applications/Halo.app --args --open notes   # launch open on a page (an
 ## Private modules (`Sources/Halo/Private`, gitignored)
 
 - A developer can compile their own modules into Halo without them being in this repo: make `Sources/Halo/Private` a symlink to a folder inside another local SwiftPM package. `Package.swift` then compiles that folder into the Halo target with `HALO_PRIVATE` defined and links the package's product named after its folder. The folder defines `@MainActor func privateModules() -> [any HaloModule]` (appended after the built-in modules in `main.swift`) and registers each id with `ModuleID.add`. An optional `bundle.sh` in it is sourced by `build.sh` after `Info.plist` is copied (usage strings; set `ENTITLEMENTS` to add entitlements).
-- Without the symlink Halo builds exactly as published. Always check both: `swift build` with the link moved aside, then with it back, and the self-check each time.
+- Without the symlink Halo builds exactly as published. SwiftPM caches the evaluated manifest per checkout, so after adding or removing the link run `swift package purge-cache` before building. Check the public build in a fresh clone (`git clone -b <branch> . /tmp/halo-public`, with `../../Kit` beside it or fetched), and the private one here, with the self-check each time.
 
 ## Agent alerts (`Modules/Agents.swift`)
 
