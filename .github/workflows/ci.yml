@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: macos-26   # the app targets macOS 26, so the self-check must run on it
+    steps:
+      # Mac/ builds against a Kit checkout beside the repository when there is one (see Mac/Package.swift).
+      - uses: actions/checkout@v4
+        with: { path: Halo }
+      - uses: actions/checkout@v4
+        with: { repository: andrewneuwirth/mac-tools-kit, path: Kit }
+      # Package.swift needs Swift 6.2 tools, which ship with Xcode 26; the runner's default may be older.
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - run: cd Halo/Mac && swift build && .build/debug/Halo --self-check
+      - run: cd Halo/Link && swift test

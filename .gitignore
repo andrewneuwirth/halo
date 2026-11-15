@@ -18,3 +18,5 @@ ZenExtension/dist/
 # Tars voice: the Kokoro model and packages are local downloads (see TarsCore/tools/tars-voice/package.json)
 TarsCore/tools/tars-voice/node_modules/
 TarsCore/tools/tars-voice/models/
+config.local.env
+.claude/
