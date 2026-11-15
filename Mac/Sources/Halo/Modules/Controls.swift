@@ -75,9 +75,9 @@ private struct ControlsPage: View {
                     SettingSwitch(title: Self.short[item.title] ?? item.title, on: item.state == .on) { run(item) }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: true, vertical: false)   // its own width; the sliders and chips get the rest
         }
-        .padding(.horizontal, MT.Space.s6)
+        .padding(.horizontal, MT.Space.s12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .clipped()   // never draw over the tab strip, whatever is added later
         .id(tick)

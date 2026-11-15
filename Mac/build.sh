@@ -14,7 +14,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/Halo "$APP/Contents/MacOS/Halo"
 cp Info.plist "$APP/Contents/Info.plist"
 # 8a9199 is the family's muted ink: Halo has no accent of its own.
-[ -f build/AppIcon.icns ] || swift ../../Kit/tools/icon.swift 8a9199 circle.dashed build/AppIcon.icns
+[ -f build/AppIcon.icns ] || swift ../../Kit/tools/icon-tile.swift 8a9199 circle.dashed build/AppIcon.icns   # the Dispatch-style tile
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 echo -n "APPL????" > "$APP/Contents/PkgInfo"
 

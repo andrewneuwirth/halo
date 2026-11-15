@@ -4,8 +4,8 @@ import MacToolsKit
 MainActor.assumeIsolated {
     // The module list. A later module = one new ModuleID case, one file, one entry here.
     let modules: [any HaloModule] = [NowPlayingModule(), LyricsModule(), TimerModule(), NotesModule(),
-                                     WeatherModule(), DevicesModule(), TrayModule(), ControlsModule(), LinkModule(), HUDModule(), KeepAwakeModule(),
-                                     AgentsModule(), TarsModule()]
+                                     LightsModule(), DevicesModule(), TrayModule(), WeatherModule(), ControlsModule(), LinkModule(), HUDModule(), KeepAwakeModule(),
+                                     AgentsModule(), TarsModule(), UpdatesModule()]
 
     if CommandLine.arguments.contains("--self-check") {
         HaloMetrics.selfCheck()
@@ -56,6 +56,54 @@ MainActor.assumeIsolated {
             try? png.write(to: file)
             print("art from \(found.source): \(cg.width)x\(cg.height) -> \(file.path)")
             exit(0)
+        }
+        RunLoop.main.run()
+    }
+
+    // The Updates finder alone: prints every update found and every source that failed. Installs nothing.
+    if CommandLine.arguments.contains("--updates-check") {
+        setvbuf(stdout, nil, _IOLBF, 0)
+        Task {
+            let found = await UpdateEngine.findAll()
+            found.items.forEach { print("\($0.source.label): \($0.name) \($0.installed) -> \($0.available)\($0.download.map { "  \($0.absoluteString)" } ?? "")") }
+            found.problems.forEach { print("problem: \($0)") }
+            print("\(found.items.count) updates")
+            exit(0)
+        }
+        RunLoop.main.run()
+    }
+
+    // The Updates window alone, without the notch or any other module: for checking it on screen.
+    if CommandLine.arguments.contains("--updates-window") {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        let updates = modules.first { $0.id == .updates } as! UpdatesModule
+        updates.openWindow()
+        app.run()
+    }
+
+    // A Sparkle install end to end on a COPY: `--updates-sparkle-check <app> <folder>` copies the app into the folder,
+    // updates the copy from its feed (signature, four checks, swap, last check) and prints the result.
+    if let flag = CommandLine.arguments.firstIndex(of: "--updates-sparkle-check"), CommandLine.arguments.count > flag + 2 {
+        setvbuf(stdout, nil, _IOLBF, 0)
+        let source = URL(fileURLWithPath: CommandLine.arguments[flag + 1])
+        let copy = URL(fileURLWithPath: CommandLine.arguments[flag + 2]).appending(path: source.lastPathComponent)
+        Task {
+            do {
+                try? FileManager.default.removeItem(at: copy)
+                try FileManager.default.copyItem(at: source, to: copy)
+                guard let info = UpdateEngine.info(copy), let id = info["CFBundleIdentifier"] as? String,
+                      let feed = (info["SUFeedURL"] as? String).flatMap(URL.init(string:)) else { print("no Sparkle feed"); exit(1) }
+                guard let item = try await UpdateEngine.sparkle(copy, id: id + ".check", name: copy.lastPathComponent, info: info, feed: feed) else {
+                    print("already up to date"); exit(0)
+                }
+                print("\(item.installed) -> \(item.available)")
+                print(try await UpdateEngine.installSparkle(item))
+                print("now \(UpdateEngine.info(copy)?["CFBundleShortVersionString"] ?? "?")")
+                exit(0)
+            } catch {
+                print("failed: \(error.localizedDescription)"); exit(1)
+            }
         }
         RunLoop.main.run()
     }

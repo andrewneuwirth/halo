@@ -3,8 +3,8 @@ import AppKit
 import MacToolsKit
 
 enum ModuleID: String, CaseIterable, Codable {
-    case nowPlaying, lyrics, timer, notes, weather, devices, tray, controls   // this order is the tab order
-    case link, hud, awake, agents, tars                              // no tab (showsTab false)
+    case nowPlaying, lyrics, timer, notes, lights, devices, tray, weather, controls   // this order is the tab order
+    case link, hud, awake, agents, tars, updates                     // no tab (showsTab false)
 }
 
 /// What a module wants from the collapsed notch right now.

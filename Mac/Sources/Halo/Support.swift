@@ -16,18 +16,35 @@ enum HaloPaths {
 enum Shell {
     /// Runs a tool off the main thread. nil when it cannot launch or exits non-zero. Never blocks the UI.
     static func run(_ executable: String, _ arguments: [String]) async -> Data? {
+        guard let result = await capture(executable, arguments), result.status == 0 else { return nil }
+        return result.out
+    }
+
+    /// Like `run`, but keeps the exit status and stderr (tools such as `npm outdated` exit 1 with a good answer).
+    /// `path` replaces PATH for tools that find others through it (npm needs node). nil when it cannot launch.
+    static func capture(_ executable: String, _ arguments: [String], path: String? = nil,
+                        environment: [String: String] = [:]) async -> (status: Int32, out: Data, err: String)? {
         await Task.detached {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: executable)
             process.arguments = arguments
+            var env = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+            if let path { env["PATH"] = path }
+            process.environment = env
             let output = Pipe()
             process.standardOutput = output
-            process.standardError = FileHandle.nullDevice
+            // stderr to a file: a second pipe could fill while stdout is being read, and both would hang.
+            let errFile = FileManager.default.temporaryDirectory.appending(path: "halo-shell-\(UUID().uuidString)")
+            FileManager.default.createFile(atPath: errFile.path, contents: nil)
+            defer { try? FileManager.default.removeItem(at: errFile) }
+            process.standardError = (try? FileHandle(forWritingTo: errFile)) ?? FileHandle.nullDevice
+            process.standardInput = FileHandle.nullDevice
             guard (try? process.run()) != nil else { return nil }
             // Read before waiting: a tool that fills the pipe would otherwise never exit.
             let data = output.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
-            return process.terminationStatus == 0 ? data : nil
+            let err = (try? String(contentsOf: errFile, encoding: .utf8)) ?? ""
+            return (process.terminationStatus, data, err)
         }.value
     }
 }

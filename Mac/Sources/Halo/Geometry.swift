@@ -140,9 +140,9 @@ struct HaloMetrics: Equatable {
     var wing: CGFloat { notch.height + MT.Space.s18 }
     /// Beside the notch in the flash pill.
     var sideStrip: CGFloat { 3 * Self.tab + 2 * MT.Space.s4 + 2 * MT.Space.s12 }
-    /// Beside the notch when open: room for `tabsPerSide` tabs (seven tabs: four left, three right).
+    /// Beside the notch when open: room for `tabsPerSide` tabs (nine tabs: five left, four right).
     var tabStrip: CGFloat { Self.tabsPerSide * Self.tab + (Self.tabsPerSide - 1) * MT.Space.s4 + 2 * MT.Space.s12 }
-    static let tabsPerSide: CGFloat = 4
+    static let tabsPerSide: CGFloat = 5
     var wingSlot: CGSize { CGSize(width: wing - MT.Space.s8 - MT.Space.s6, height: notch.height - 2 * MT.Space.s4) }
     var flashSlot: CGSize { CGSize(width: sideStrip - MT.Space.s12 - MT.Space.s8, height: notch.height - 2 * MT.Space.s4) }
     var stripHeight: CGFloat { max(notch.height, Self.stripMin) }
@@ -225,11 +225,11 @@ struct HaloMetrics: Equatable {
         precondition(size(n, .flash(.timer)) == CGSize(width: 393, height: 32))
         precondition(size(n, .flash(.agents)) == CGSize(width: 393, height: 116), "an agent alert drops a card under the pill")
         precondition(size(n, .flash(.tars)) == size(n, .flash(.agents)), "Tars uses the same card")
-        precondition(n.tabStrip == 132)
-        precondition(size(n, .expanded(.tray)) == CGSize(width: 449, height: 182) && size(n, .dropTarget) == n.expanded)
-        precondition(n.content == CGSize(width: 413, height: 132))
+        precondition(n.tabStrip == 160)
+        precondition(size(n, .expanded(.tray)) == CGSize(width: 505, height: 182) && size(n, .dropTarget) == n.expanded)
+        precondition(n.content == CGSize(width: 469, height: 132))
         precondition(n.wingSlot == CGSize(width: 36, height: 24) && n.flashSlot == CGSize(width: 84, height: 24))
-        precondition(n.container == CGSize(width: 529, height: 234))
+        precondition(n.container == CGSize(width: 585, height: 234))
         precondition(n.shape(for: .idle, resting: .idle).opacity == 1 && n.shape(for: .hidden, resting: .idle).opacity == 0)
         precondition(n.shape(for: .idle, resting: .idle).topRadius == 0)
         precondition(n.shape(for: .activity(.nowPlaying), resting: .idle, caption: true).size == CGSize(width: 285, height: 52))
