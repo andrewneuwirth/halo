@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import Foundation
 
 enum HaloPaths {
@@ -74,5 +75,40 @@ enum HaloLog {
         } else {
             try? line.write(to: url)
         }
+    }
+}
+
+/// A global shortcut, live until released. Carbon hot keys need no Accessibility grant. nil if the keys are taken.
+@MainActor
+final class HotKey {
+    private let id: UInt32
+    private let action: () -> Void
+    private var key: EventHotKeyRef?
+    private var handler: EventHandlerRef?
+
+    init?(id: UInt32, key code: Int, modifiers: Int, action: @escaping () -> Void) {
+        self.id = id
+        self.action = action
+        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, context in
+            guard let context else { return OSStatus(eventNotHandledErr) }
+            var pressed = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+                              MemoryLayout<EventHotKeyID>.size, nil, &pressed)
+            let hotKey = Unmanaged<HotKey>.fromOpaque(context).takeUnretainedValue()
+            return MainActor.assumeIsolated {
+                // Every handler sees every Halo shortcut: pass on the ones that belong to another.
+                guard pressed.id == hotKey.id else { return OSStatus(eventNotHandledErr) }
+                hotKey.action()
+                return noErr
+            }
+        }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handler)
+        guard RegisterEventHotKey(UInt32(code), UInt32(modifiers), EventHotKeyID(signature: OSType(0x48414C4F), id: id),   // "HALO"
+                                  GetApplicationEventTarget(), 0, &key) == noErr else { return nil }
+    }
+
+    isolated deinit {
+        if let key { UnregisterEventHotKey(key) }
+        if let handler { RemoveEventHandler(handler) }
     }
 }

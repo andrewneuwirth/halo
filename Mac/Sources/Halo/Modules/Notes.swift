@@ -117,8 +117,7 @@ final class NotesModule: HaloModule, TypingModule {
     let store = NotesStore()
 
     @ObservationIgnored private var halo: HaloContext?
-    @ObservationIgnored private var hotKey: EventHotKeyRef?
-    @ObservationIgnored private var handler: EventHandlerRef?
+    @ObservationIgnored private var hotKey: HotKey?
 
     init() {}
 
@@ -130,10 +129,7 @@ final class NotesModule: HaloModule, TypingModule {
 
     func stop() {
         store.flush()
-        if let hotKey { UnregisterEventHotKey(hotKey) }
-        if let handler { RemoveEventHandler(handler) }
         hotKey = nil
-        handler = nil
     }
 
     func expanded() -> AnyView {
@@ -144,27 +140,17 @@ final class NotesModule: HaloModule, TypingModule {
     }
 
     /// The shortcut toggles: open on the notepad (a fresh note if the newest has text), or close it.
-    fileprivate func shortcut() {
+    private func shortcut() {
         guard let notch = halo?.notch else { return }
         if notch.state == .expanded(id) { notch.collapse(); return }
         if store.current == nil { store.newNote() }
         notch.expand(id)
     }
 
-    /// Carbon hot keys need no Accessibility grant. A clash with another app leaves Notes reachable by its tab.
+    /// A clash with another app leaves Notes reachable by its tab.
     private func registerShortcut() {
-        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        let context = Unmanaged.passUnretained(self).toOpaque()
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, context in
-            guard let context else { return noErr }
-            let module = Unmanaged<NotesModule>.fromOpaque(context).takeUnretainedValue()
-            MainActor.assumeIsolated { module.shortcut() }
-            return noErr
-        }, 1, &spec, context, &handler)
-        let id = EventHotKeyID(signature: OSType(0x48414C4F), id: 1)      // "HALO"
-        let status = RegisterEventHotKey(UInt32(kVK_ANSI_N), UInt32(controlKey | optionKey | cmdKey), id,
-                                         GetApplicationEventTarget(), 0, &hotKey)
-        if status != noErr { NSLog("Halo: Control-Option-Command-N is taken (\(status)); Notes stays on its tab") }
+        hotKey = HotKey(id: 1, key: kVK_ANSI_N, modifiers: controlKey | optionKey | cmdKey) { [weak self] in self?.shortcut() }
+        if hotKey == nil { NSLog("Halo: Control-Option-Command-N is taken; Notes stays on its tab") }
     }
 
     func selfCheck() {

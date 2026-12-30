@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import SwiftUI
 import MacToolsUpdates
 import AppKit
@@ -19,6 +20,9 @@ final class NotchPanels {
     private let media: Media
     private var panels: [CGDirectDisplayID: NotchPanel] = [:]
     private var active: CGDirectDisplayID?
+    /// Control-Shift-L put Halo away on every screen; the modules keep running.
+    private var putAway = false
+    private var hideKey: HotKey?
     private var monitors: [Any] = []
     private var inside = false
     private var dragBaseline = NSPasteboard(name: .drag).changeCount
@@ -58,6 +62,14 @@ final class NotchPanels {
             Task { @MainActor in self?.place() }
         }
         watchKeyboard()
+        hideKey = HotKey(id: 2, key: kVK_ANSI_L, modifiers: controlKey | shiftKey) { [weak self] in self?.toggleAway() }
+        if hideKey == nil { NSLog("Halo: Control-Shift-L is taken; Halo can't be hidden by shortcut") }
+    }
+
+    private func toggleAway() {
+        putAway.toggle()
+        place()
+        for panel in panels.values { if putAway { panel.orderOut(nil) } else { panel.orderFrontRegardless() } }
     }
 
     // MARK: Keyboard
@@ -67,7 +79,9 @@ final class NotchPanels {
 
     /// The active panel becomes key while the notch is open on a typing page, and only then.
     private func watchKeyboard() {
-        withObservationTracking { _ = controller.state } onChange: { [weak self] in
+        withObservationTracking {
+            if case .expanded(let id) = controller.state { _ = controller.typing(id) }   // also tracks wantsKeyboard
+        } onChange: { [weak self] in
             Task { @MainActor in
                 self?.updateKeyboard()
                 self?.watchKeyboard()
@@ -106,6 +120,7 @@ final class NotchPanels {
             let panel = panels[geometry.display] ?? NotchPanel(controller: controller, registry: registry)
             panels[geometry.display] = panel
             panel.place(geometry, fullscreen: geometry.isFullscreen(activeSpaceFullscreen: spaceFullscreen))
+            if putAway, panel.isVisible { panel.orderOut(nil) }   // a screen connected meanwhile
         }
         if active.map({ panels[$0] == nil }) ?? true { active = geometries.first?.display }
         activate(active)
@@ -160,7 +175,7 @@ final class NotchPanels {
     private func activate(_ display: CGDirectDisplayID?) {
         active = display
         for (id, panel) in panels { panel.place.active = id == display }
-        guard let panel = display.flatMap({ panels[$0] }) else { controller.place(nil, fullscreen: false); return }
+        guard !putAway, let panel = display.flatMap({ panels[$0] }) else { controller.place(nil, fullscreen: false); return }
         controller.place(panel.geometry, fullscreen: panel.place.fullscreen)
     }
 

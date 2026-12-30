@@ -15,7 +15,7 @@ Halo, a notch app for macOS, built on the newi tools design system (MacToolsKit'
 - `Geometry.swift`: `NotchGeometry` (which screen, how big the notch is), `HaloMetrics` (every derived size), `NotchShape`.
 - `Module.swift`: the `HaloModule` contract, `ModuleRegistry`, `HaloContext`.
 - `NotchController.swift`: `NotchState`, the one enum that is the notch, and every transition.
-- `NotchPanel.swift`: `NotchPanels` (one fixed transparent window per screen, the mouse and scroll monitors, screen and fullscreen watching, the notepad's keyboard hand-off, `SwipeSkip`), `NotchPanel`, `PanelPlace`, file drop, right-click menu.
+- `NotchPanel.swift`: `NotchPanels` (one fixed transparent window per screen, the mouse and scroll monitors, screen and fullscreen watching, the notepad's keyboard hand-off, Control-Shift-L to hide or show every panel, `SwipeSkip`), `NotchPanel`, `PanelPlace`, file drop, right-click menu.
 - `NotchView.swift`: the shape, wings, flash pill, expanded shell with tabs, drop overlay.
 - `Components.swift`: `HaloRing`, `HaloIconButton`, `HaloChip`, `HaloEmptyState`.
 - `Support.swift`: `HaloPaths`, `Shell`.

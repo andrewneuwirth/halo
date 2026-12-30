@@ -253,7 +253,7 @@ final class NotchController {
     }
 
     /// The open page takes the keyboard.
-    func typing(_ id: ModuleID) -> Bool { registry.module(id) is TypingModule }
+    func typing(_ id: ModuleID) -> Bool { (registry.module(id) as? TypingModule)?.wantsKeyboard ?? false }
 
     /// The module a hover or click opens.
     private func openTarget() -> ModuleID {

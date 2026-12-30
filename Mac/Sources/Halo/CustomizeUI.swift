@@ -689,6 +689,7 @@ private struct ShortcutsPage: View {
         ("hand.draw", "Swipe Sideways on the Notch", "Two fingers: next or previous track."),
         ("tray.and.arrow.down", "Drag a File Near the Notch", "Drop it to hold it in the Tray."),
         ("note.text", "Control-Option-Command-N", "Open Notes from anywhere. Escape puts it away."),
+        ("eye.slash", "Control-Shift-L", "Hide Halo, or bring it back."),
         ("speaker.wave.2", "Volume and Brightness Keys", "Halo's HUD, once Accessibility is allowed."),
     ]
 

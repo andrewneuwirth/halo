@@ -33,7 +33,7 @@ extension TimerState {
 }
 
 @MainActor @Observable
-final class TimerModule: HaloModule, TimerStarter {
+final class TimerModule: HaloModule, TimerStarter, TypingModule {
     let id = ModuleID.timer
     let title = "Timer"
     let symbol = "timer"
@@ -41,6 +41,9 @@ final class TimerModule: HaloModule, TimerStarter {
     static let presets = [1, 5, 10, 25]     // minutes
 
     private(set) var state: TimerState = .idle
+    /// The custom-time field is open: only then does the page take the keyboard.
+    var entering = false
+    var wantsKeyboard: Bool { entering }
     let focus = FocusMonitor()
     /// The Focus last seen on, so the pill can still name it when it turns off.
     private(set) var lastFocus = (name: "Focus", symbol: "moon.fill")
@@ -83,6 +86,25 @@ final class TimerModule: HaloModule, TimerStarter {
     // MARK: Actions
 
     func begin(minutes: Int) { startTimer(seconds: minutes * 60) }
+
+    /// Seconds from what the owner typed: "7" or "7m" minutes, "90s", "1h", "1:30" (m:s), "1:05:00" (h:m:s),
+    /// "2.5" minutes. nil if it doesn't read as a time or is outside 1 s...24 h.
+    static func seconds(from text: String) -> Int? {
+        let t = text.lowercased().filter { !$0.isWhitespace }
+        var total: Double?
+        if t.contains(":") {
+            let parts = t.split(separator: ":", omittingEmptySubsequences: false).map { Double($0) }
+            if (2...3).contains(parts.count), !parts.contains(nil) {
+                total = parts.reduce(0) { $0 * 60 + $1! }
+            }
+        } else if let unit = t.last, "smh".contains(unit), let n = Double(t.dropLast()) {
+            total = n * (unit == "s" ? 1 : unit == "m" ? 60 : 3600)
+        } else if let n = Double(t) {
+            total = n * 60
+        }
+        guard let total, total.isFinite, total >= 1, total <= 86_400 else { return nil }
+        return Int(total.rounded())
+    }
 
     /// Also the iPhone's timer action. Replaces a running timer, like a preset chip does.
     func startTimer(seconds: Int) {
@@ -191,6 +213,9 @@ final class TimerModule: HaloModule, TimerStarter {
         precondition(paused.remaining(at: now) == 90 && paused.fraction(at: now) == 0.3 && paused.clock(at: now) == "1:30",
                      "paused timer maths")
         precondition(TimerState.idle.fraction(at: now) == 0 && TimerState.finished.remaining(at: now) == 0, "idle timer maths")
+        let typed = ["7": 420, " 7 m": 420, "90s": 90, "1h": 3600, "1:30": 90, "1:05:00": 3900, "2.5": 150]
+        for (text, want) in typed { precondition(Self.seconds(from: text) == want, "custom time \(text)") }
+        for bad in ["", "abc", "0", "-5", "1:", "25h", "1:2:3:4"] { precondition(Self.seconds(from: bad) == nil, "bad time \(bad)") }
 
         let on = Data(#"{"data":[{"storeAssertionRecords":[{"assertionDetails":{"assertionDetailsModeIdentifier":"m"}}]}]}"#.utf8)
         let modes = Data(#"{"data":[{"modeConfigurations":{"m":{"mode":{"name":"Work","symbolImageName":"moon.fill"}}}}]}"#.utf8)
@@ -348,6 +373,8 @@ private struct TimerPill: View {
 private struct TimerPage: View {
     let module: TimerModule
     @Environment(\.haloMetrics) private var metrics
+    @State private var custom = ""
+    @SwiftUI.FocusState private var fieldFocused: Bool   // qualified: Halo has its own FocusState (Focus mode)
 
     var body: some View {
         HStack(spacing: 0) {
@@ -367,7 +394,9 @@ private struct TimerPage: View {
             FocusCard(focus: module.focus).frame(width: metrics.content.width / 3)
         }
         .animation(HaloMotion.nudge, value: module.state)
+        .animation(HaloMotion.nudge, value: module.entering)
         .onAppear { module.focus.refresh() }
+        .onDisappear { module.entering = false; custom = "" }
     }
 
     private var presets: some View {
@@ -375,15 +404,50 @@ private struct TimerPage: View {
             Text("Quick Timer")
                 .font(HaloType.label).textCase(.uppercase).tracking(HaloType.labelTracking)
                 .foregroundStyle(Color.mtInkMuted)
-            // One row where it fits; two on the narrower notchless layout.
-            ViewThatFits {
-                HStack(spacing: MT.Space.s4) { chips(TimerModule.presets[...]) }
-                VStack(spacing: MT.Space.s6) {
-                    HStack(spacing: MT.Space.s6) { chips(TimerModule.presets.prefix(2)) }
-                    HStack(spacing: MT.Space.s6) { chips(TimerModule.presets.suffix(2)) }
+            if module.entering {
+                customField
+            } else {
+                // One row where it fits; two on the narrower notchless layout.
+                ViewThatFits {
+                    HStack(spacing: MT.Space.s4) { chips(TimerModule.presets[...]); customChip }
+                    VStack(spacing: MT.Space.s6) {
+                        HStack(spacing: MT.Space.s6) { chips(TimerModule.presets.prefix(2)) }
+                        HStack(spacing: MT.Space.s6) { chips(TimerModule.presets.suffix(2)); customChip }
+                    }
                 }
             }
         }
+    }
+
+    private var customChip: some View {
+        HaloChip("Custom", symbol: "pencil") { module.entering = true }
+    }
+
+    /// Return starts it, Escape goes back to the chips.
+    private var customField: some View {
+        let seconds = TimerModule.seconds(from: custom)
+        return HStack(spacing: MT.Space.s6) {
+            TextField("7, 1:30 or 90s", text: $custom)
+                .textFieldStyle(.plain)
+                .font(HaloType.caption).foregroundStyle(Color.mtInk)
+                .multilineTextAlignment(.center)
+                .frame(width: dialSize * 1.4)
+                .padding(.horizontal, MT.Space.s10).padding(.vertical, MT.Space.s4)
+                .background(Capsule().fill(Color.mtFillInset))
+                .focused($fieldFocused)
+                .onSubmit(start)
+                .onKeyPress(.escape) { module.entering = false; custom = ""; return .handled }
+                .onAppear { DispatchQueue.main.async { fieldFocused = true } }   // after the panel turns key
+            HaloIconButton("play.fill", label: "Start Timer") { start() }
+                .disabled(seconds == nil).opacity(seconds == nil ? 0.4 : 1)
+        }
+    }
+
+    private func start() {
+        guard let seconds = TimerModule.seconds(from: custom) else { NSSound.beep(); return }
+        module.entering = false
+        custom = ""
+        module.startTimer(seconds: seconds)
     }
 
     private func chips(_ minutes: ArraySlice<Int>) -> some View {

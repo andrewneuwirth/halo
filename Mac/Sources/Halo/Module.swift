@@ -119,9 +119,15 @@ final class MenuAction: NSMenuItem {
 
 /// A module whose page takes typing (Notes). While the notch is open on it, the panel becomes key,
 /// a pointer leaving does not close it (Escape, a click elsewhere or its shortcut does), and the
-/// keyboard goes back to the app in front when it closes.
+/// keyboard goes back to the app in front when it closes. `wantsKeyboard` (observable) limits that to while it is true:
+/// the timer takes the keyboard only while its custom-time field is open.
 @MainActor
-protocol TypingModule: AnyObject {}
+protocol TypingModule: AnyObject {
+    var wantsKeyboard: Bool { get }
+}
+extension TypingModule {
+    var wantsKeyboard: Bool { true }
+}
 
 /// A line of text shown under the closed notch while something is playing (the current lyric).
 @MainActor
